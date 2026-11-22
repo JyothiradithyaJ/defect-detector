@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 from v3.core.contracts import Result
 
-ALLOWED_VERDICTS = {"PASS", "REWORK", "REJECT", "RECAPTURE"}
+ALLOWED_VERDICTS = {"PASS", "REWORK", "REJECT", "RECAPTURE", "REVIEW"}
 
 
 def validate_result_contract(result: Result) -> None:

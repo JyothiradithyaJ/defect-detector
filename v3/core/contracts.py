@@ -51,7 +51,7 @@ class Mismatch:
 class Result:
     """Inspection result combining Stage A mismatches and Stage B defect scoring."""
 
-    verdict: Literal["PASS", "REWORK", "REJECT", "RECAPTURE"]
+    verdict: Literal["PASS", "REWORK", "REJECT", "RECAPTURE", "REVIEW"]
     mismatches: list[Mismatch]
     image_score: float
     anomaly_map: np.ndarray

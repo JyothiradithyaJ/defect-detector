@@ -1,0 +1,42 @@
+# Domain vocabulary for wire-harness and splicing connectors inspection
+normal:
+  - "a photo of a normal {object}"
+  - "a photo of a perfect {object}"
+  - "a photo of an undamaged {object}"
+  - "a photo of a flawless {object}"
+  - "a photo of a good {object}"
+  - "a photo of a {object} without defects"
+  - "a close-up photo of a normal {object}"
+  - "a cropped photo of a normal {object}"
+
+defects:
+  wrong_cable_colour:
+    - "a photo of a {object} with wrong cable colour"
+    - "a photo of a {object} with incorrect wire color"
+    - "a photo of a {object} with misplaced cable colour"
+    - "a close-up photo of wrong cable colour on a {object}"
+  missing_connector:
+    - "a photo of a {object} with missing connector"
+    - "a photo of a {object} lacking connector housing"
+    - "a photo of an incomplete {object} with missing connector"
+    - "a close-up photo of a missing connector on a {object}"
+  broken_cable:
+    - "a photo of a {object} with broken cable"
+    - "a photo of a {object} with severed wire"
+    - "a photo of a {object} with cut cable insulation"
+    - "a close-up photo of a broken cable on a {object}"
+  misrouted_cable:
+    - "a photo of a {object} with misrouted cable"
+    - "a photo of a {object} with improperly routed wire"
+    - "a photo of a {object} with twisted and entangled cable"
+    - "a close-up photo of a misrouted cable on a {object}"
+  bent_pin:
+    - "a photo of a {object} with bent pin"
+    - "a photo of a {object} with deformed connector pin"
+    - "a photo of a {object} with misaligned contact pin"
+    - "a close-up photo of a bent pin on a {object}"
+  loose_terminal:
+    - "a photo of a {object} with loose terminal"
+    - "a photo of a {object} with unseated crimp terminal"
+    - "a photo of a {object} with detached wire terminal"
+    - "a close-up photo of a loose terminal on a {object}"

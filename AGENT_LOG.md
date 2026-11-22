@@ -1,0 +1,333 @@
+# AGENT_LOG.md — Project Execution Log
+
+## T0 — Reconnaissance and config skeleton (backfilled)
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/core/vocabulary.py`
+  - `v3/core/defect/clip_branch.py`
+  - `v3/core/fusion.py`
+  - `v3/core/calibrate.py`
+  - `v3/core/decide.py`
+  - `v3/core/report.py`
+  - `v3/core/contracts.py`
+  - `v3/core/pipeline.py`
+  - `v3/config/__init__.py`
+  - `v3/eval/splits.py`
+  - `v3/eval/metrics.py`
+  - `v3/tests/test_leakage.py`
+  - `v3/core/roi.py`
+  - `v3/config/frozen_settings.json`
+  - `v3/config/frozen_settings.sha256`
+  - `v3/eval/roi_coverage_check.py`
+  - `v3/eval/step5_freeze.py`
+  - `v3/eval/step6_apd_protocol.py`
+- **Plan**:
+  - Create `v3/config/adaptive.yaml` with all flags false and default numeric settings.
+  - Create pure dataclass and loader `v3/core/adaptive_config.py` with strict type and bounds validation.
+  - Create test suite `v3/tests/test_adaptive_config.py` verifying defaults, immutability, and all error conditions.
+  - Create `MANIFEST.md` to track newly added modules.
+  - Produce a reconnaissance report answering questions (a)-(d) regarding prompt scoring, verdicts, hash comparisons, and stubs.
+- **Files created**:
+  - `v3/config/adaptive.yaml` — 15 lines
+  - `v3/core/adaptive_config.py` — 158 lines
+  - `v3/tests/test_adaptive_config.py` — 128 lines
+  - `MANIFEST.md` — 8 lines
+- **Files modified**:
+  - None
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - None. Tests confirmed passing (29 passed in test_adaptive_config.py, 58 total in full suite).
+
+## T1 — Open-vocabulary per-prompt scoring (backfilled)
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/core/vocabulary.py`
+  - `v3/eval/phase2_engine.py`
+  - `v3/eval/step_e_evaluate.py`
+  - `MANIFEST.md`
+  - `v3/docs/decisions.md`
+- **Plan**:
+  - Create pure module `v3/core/prompt_scoring.py` with `score_phrases` (log-sum-exp pooling and per-phrase softmax), `load_vocabulary_yaml` with strict validation, and `aggregate_defect_types`.
+  - Create reference schema vocabulary `v3/config/vocabulary/_example.yaml`.
+  - Create real domain vocabulary `v3/config/vocabulary/splicing_connectors.yaml` with required connector defect types and `{object}` placeholders.
+  - Create test suite `v3/tests/test_prompt_scoring.py` verifying legacy equivalence (<1e-6), argmax defect indexing, varying lengths, YAML validation, and determinism.
+  - Update `MANIFEST.md` and append entry to `v3/docs/decisions.md`.
+- **Files created**:
+  - `v3/core/prompt_scoring.py` — 284 lines
+  - `v3/config/vocabulary/_example.yaml` — 13 lines
+  - `v3/config/vocabulary/splicing_connectors.yaml` — 42 lines
+  - `v3/tests/test_prompt_scoring.py` — 244 lines
+- **Files modified**:
+  - `MANIFEST.md` — 8 -> 12 lines
+  - `v3/docs/decisions.md` — 96 -> 103 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - `per_prompt_scoring: false` remains in `adaptive.yaml` preserving the baseline.
+
+## T2 — Label-free uncertainty signals
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/core/uncertainty.py`
+  - `v3/tests/test_uncertainty.py`
+  - `MANIFEST.md`
+  - `v3/docs/decisions.md`
+- **Plan**:
+  - Create pure module `v3/core/uncertainty.py` containing three label-free uncertainty signals (`prompt_dispersion`, `augmentation_dispersion`, `branch_disagreement`) and `UncertaintyScaler` (fitted on normal calibration data, maps to [0, 1] clipping at 1.0, combines via mean).
+  - Create comprehensive tests in `v3/tests/test_uncertainty.py` covering constant inputs, known variances, [0, 1] scaling, clipping at 1, unfitted errors, input validation, and determinism.
+  - Update `MANIFEST.md` and append entry to `v3/docs/decisions.md`.
+- **Files created**:
+  - `v3/core/uncertainty.py` — 212 lines
+  - `v3/tests/test_uncertainty.py` — 170 lines
+- **Files modified**:
+  - `MANIFEST.md` — 13 -> 15 lines
+  - `v3/docs/decisions.md` — 103 -> 111 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - Feature flag `uncertainty: false` remains in `adaptive.yaml` preserving the frozen baseline.
+  - Fix applied: In `v3/core/uncertainty.py:24-65`, parameterized `_check_finite_1d` with `min_size: int = 1` and set `min_size=2` in `augmentation_dispersion` so empty sequences raise with "requires A >= 2" instead of generic empty error.
+
+## T3 — Adaptive DINO/CLIP weighting
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/core/fusion.py`
+  - `v3/core/adaptive_fusion.py`
+  - `v3/tests/test_adaptive_fusion.py`
+  - `MANIFEST.md`
+  - `v3/docs/decisions.md`
+- **Plan**:
+  - Create pure module `v3/core/adaptive_fusion.py` wrapping `BranchFuser` with `AdaptiveFuser`, providing `FusedScoreResult` with effective weights and reliabilities, and mapping uncertainty signals to reliabilities via `uncertainties_to_reliabilities`.
+  - Create test suite `v3/tests/test_adaptive_fusion.py` verifying OFF identity with `BranchFuser`, baseline weights on equal reliabilities, sum conservation, clamp bounds at extremes, and error handling on NaN/invalid inputs.
+  - Update `MANIFEST.md`, append entry to `v3/docs/decisions.md`, and record in `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/core/adaptive_fusion.py` — 200 lines
+  - `v3/tests/test_adaptive_fusion.py` — 167 lines
+- **Files modified**:
+  - `MANIFEST.md` — 15 -> 17 lines
+  - `v3/docs/decisions.md` — 110 -> 118 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - `adaptive_fusion: false` in `adaptive.yaml` ensures baseline fusion is preserved.
+
+## T4 — Uncertainty-aware calibration, conformal threshold, REVIEW verdict
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/core/contracts.py`
+  - `v3/core/report.py`
+  - `v3/core/decide.py`
+  - `v3/core/calibrate.py`
+  - `v3/core/uncertain_calibration.py`
+  - `v3/core/conformal.py`
+  - `v3/core/decide_review.py`
+  - `v3/tests/test_uncertain_calibration.py`
+  - `v3/tests/test_conformal.py`
+  - `v3/tests/test_decide_review.py`
+  - `MANIFEST.md`
+  - `v3/docs/decisions.md`
+- **Plan**:
+  - Update `v3/core/contracts.py:54` and `v3/core/report.py:17` to include `"REVIEW"` following human approval.
+  - Create `v3/core/uncertain_calibration.py` implementing `UncertainCalibrator` with $T_{eff} = T(1 + \gamma u)$ and NLL non-increasing bounded search.
+  - Create `v3/core/conformal.py` implementing `conformal_threshold` computing $k = \lceil(n+1)(1-\alpha)\rceil$ and returning explicit insufficient status when $k > n$.
+  - Create `v3/core/decide_review.py` implementing `decide_with_review` wrapping `decide_verdict` without overriding RECAPTURE or hard REJECT.
+  - Create test suites `v3/tests/test_uncertain_calibration.py`, `v3/tests/test_conformal.py` (with 2000-trial empirical coverage verification), and `v3/tests/test_decide_review.py`.
+  - Update `MANIFEST.md`, append entry to `v3/docs/decisions.md`, and record in `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/core/uncertain_calibration.py` — 91 lines
+  - `v3/core/conformal.py` — 75 lines
+  - `v3/core/decide_review.py` — 68 lines
+  - `v3/tests/test_uncertain_calibration.py` — 87 lines
+  - `v3/tests/test_conformal.py` — 94 lines
+  - `v3/tests/test_decide_review.py` — 130 lines
+- **Files modified**:
+  - `v3/core/contracts.py` — 67 -> 67 lines (added "REVIEW" to Result.verdict Literal)
+  - `v3/core/report.py` — 117 -> 117 lines (added "REVIEW" to ALLOWED_VERDICTS)
+  - `MANIFEST.md` — 17 -> 23 lines
+  - `v3/docs/decisions.md` — 118 -> 133 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK (REVIEW added with human authorization)
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - None. Flags default to false in `adaptive.yaml`.
+
+## T5 — Metrics, reporting and the evaluation driver
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/docs/results/final_pipeline_results.json`
+  - `v3/eval/metrics.py`
+  - `v3/eval/splits.py`
+  - `v3/core/uncertainty_metrics.py`
+  - `v3/eval/step7_adaptive_eval.py`
+  - `v3/tests/test_uncertainty_metrics.py`
+  - `MANIFEST.md`
+  - `v3/docs/decisions.md`
+- **Plan**:
+  - Create pure metrics module `v3/core/uncertainty_metrics.py` implementing Brier score, NLL, risk-coverage curve with AURC, defect-type recall at FRR, and uncertainty-error AUROC.
+  - Create driver `v3/eval/step7_adaptive_eval.py` supporting `--dry-run`, loading baseline metrics dynamically from `v3/docs/results/final_pipeline_results.json`, evaluating 6 flag variants across held-out categories, printing comparison tables without improvement claims, and saving CSV/JSON to `results_dir`.
+  - Create unit tests in `v3/tests/test_uncertainty_metrics.py` verifying exact values on small inputs, bounds on perfect/random predictors, monotonic coverage axis, and dry-run file isolation.
+  - Update `MANIFEST.md`, append entry to `v3/docs/decisions.md`, and record in `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/core/uncertainty_metrics.py` — 165 lines
+  - `v3/eval/step7_adaptive_eval.py` — 190 lines
+  - `v3/tests/test_uncertainty_metrics.py` — 105 lines
+- **Files modified**:
+  - `MANIFEST.md` — 23 -> 26 lines
+  - `v3/docs/decisions.md` — 129 -> 136 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK (outputs written to results_dir, v3/docs/results/ untouched)
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK (baselines loaded at runtime from final_pipeline_results.json)
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - None. Baseline comparison table printed objectively.
+
+## T6 — Measurement validity + diagnostics
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `v3/eval/step7_adaptive_eval.py`
+  - `v3/eval/metrics.py`
+  - `v3/core/calibrate.py`
+  - `v3/core/uncertainty_metrics.py`
+  - `v3/docs/results/final_pipeline_results.json`
+  - `v3/eval/phase2_engine.py`
+  - `v3/eval/harness.py`
+  - `v3/core/uncertain_calibration.py`
+  - `v3/core/uncertainty.py`
+  - `v3/core/adaptive_fusion.py`
+  - `v3/core/conformal.py`
+  - `v3/core/decide_review.py`
+  - `v3/config/adaptive.yaml`
+  - `v3/core/adaptive_config.py`
+  - `v3/eval/splits.py`
+  - `v3/tests/test_leakage.py`
+  - `v3/docs/decisions.md`
+  - `MANIFEST.md`
+- **Plan**:
+  - Part A: Conduct read-only audit for items A1–A12 from code, decisions, and config files. Report stop conditions and request human authorization to proceed.
+  - Part B: Create pure paired bootstrap module `v3/core/bootstrap.py` with seeded Generator.
+  - Modify `v3/core/uncertainty_metrics.py` adding empirical FRR, defect-type top-1 accuracy, review rate, 10-bin reliability diagram partitions, and Spearman rank correlation.
+  - Modify `v3/eval/step7_adaptive_eval.py` to make `all_off` a real recomputed run, adding baseline_source, all_off_recomputed, all_off_abs_diff, asserting |recomputed - baseline| <= 5e-5, paired bootstrap CI reporting, 3-seed augmentation dispersion, and expanded metrics in CSV/JSON.
+  - Create `v3/eval/step8_diagnostics.py` implementing all 9 diagnostic sections with `--dry-run` support.
+  - Create test suites `v3/tests/test_bootstrap.py` and `v3/tests/test_step8_diagnostics.py`.
+  - Update `v3/config/adaptive.yaml`, `MANIFEST.md`, and `v3/docs/decisions.md`.
+- **Files created**:
+  - `v3/core/bootstrap.py` — 175 lines
+  - `v3/eval/step8_diagnostics.py` — 231 lines
+  - `v3/tests/test_bootstrap.py` — 89 lines
+  - `v3/tests/test_step8_diagnostics.py` — 116 lines
+- **Files modified**:
+  - `v3/config/adaptive.yaml` — 15 -> 15 lines
+  - `v3/core/uncertainty_metrics.py` — 167 -> 219 lines
+  - `v3/eval/step7_adaptive_eval.py` — 186 -> 280 lines
+  - `MANIFEST.md` — 26 -> 30 lines
+  - `v3/docs/decisions.md` — 136 -> 143 lines
+  - `AGENT_LOG.md` — 277 -> 289 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK (outputs strictly to results_dir; baseline JSON untouched)
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK (bootstrap_samples added to adaptive.yaml)
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK (baseline dynamically verified at runtime)
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - Stop condition resolved with user confirmation ("yes procees"). Part B implemented. Acceptance commands ready for human execution.
+
+## TASK ORCH-1 — Parallel Read-Only Audit & Consolidated Report
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 36c64b4
+- **Files read**:
+  - `AGENT_REPORT.md`
+  - `v3/core/bootstrap.py`
+  - `v3/eval/step7_adaptive_eval.py`
+  - `v3/eval/step8_diagnostics.py`
+  - `v3/core/uncertainty_metrics.py`
+  - `v3/core/contracts.py`
+  - `v3/core/report.py`
+  - `v3/core/decide.py`
+  - `v3/core/decide_review.py`
+  - `v3/core/pipeline.py`
+  - `v3/core/uncertain_calibration.py`
+  - `v3/core/uncertainty.py`
+  - `v3/core/adaptive_fusion.py`
+  - `v3/core/conformal.py`
+  - `v3/eval/splits.py`
+  - `v3/tests/test_leakage.py`
+  - `v3/docs/decisions.md`
+  - `MANIFEST.md`
+- **Plan**:
+  - Run read-only audit across sub-agent scopes S1–S7 with strict budgets (<= 30 reads, <= 15 searches).
+  - Verify baseline provenance, parameter fitting, signals, contracts, bootstrap defects, invariant compliance, and test quality.
+  - Compile full consolidated report to `AGENT_REPORT.md` (overwritten).
+  - Append audit pointer entry to `AGENT_LOG.md`.
+- **Files created**:
+  - `AGENT_REPORT.md` — 233 lines
+- **Files modified**:
+  - `AGENT_LOG.md` — 289 -> 333 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings in adaptive.yaml; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): OK
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - Full report saved at `AGENT_REPORT.md`. Root cause of bootstrap defect identified; proposed Task T6b specification drafted in report. Awaiting human execution and instructions.

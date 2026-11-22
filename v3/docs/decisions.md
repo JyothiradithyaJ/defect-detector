@@ -94,3 +94,51 @@ Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
 - **Phase 5 Step B (Freeze Settings)**: status=PASS, elapsed=0.06s (sha256=1435ea70cc87)
 - **Phase 5 Step A (Branch Comparison)**: status=PASS, elapsed=391.22s (Fused_AUROC=0.9658)
 - **Phase 5 Step B (Freeze Settings)**: status=PASS, elapsed=0.08s (sha256=153e12546c82)
+
+## 2026-11-20 — T1 Open-Vocabulary Per-Prompt Scoring
+- **Decision**: Implement open-vocabulary per-prompt scoring in pure module `v3/core/prompt_scoring.py` with external YAML phrase vocabularies under `v3/config/vocabulary/`. Phrases are scored individually via temperature-scaled logits, pooled with log-sum-exp, and aggregated to defect types via max pooling.
+- **Reason**: Enables fine-grained flaw identification and per-phrase probability distributions required for uncertainty estimation (T2) while keeping the pipeline strictly modular.
+- **Alternatives Rejected**:
+  1. Modifying `v3/core/vocabulary.py`: Rejected because it exceeds 300 lines (305 lines) and holds frozen baseline templates.
+  2. Hard-coding domain defect phrases in code: Rejected per Project Invariant 9.9 (open-vocabulary means data, not code).
+
+## 2026-11-21 — T2 Label-Free Uncertainty Signals
+- **Decision**: Implement three label-free uncertainty signals (`prompt_dispersion`, `augmentation_dispersion`, `branch_disagreement`) and `UncertaintyScaler` in pure module `v3/core/uncertainty.py`. The scaler is fitted exclusively on normal calibration signals and maps raw dispersion/disagreement into [0, 1] (clipping at 1.0).
+- **Reason**: Provides per-sample reliability estimates needed for adaptive DINO/CLIP branch weighting (T3) and calibrated decision thresholds (T4) without ground-truth labels.
+- **Alternatives Rejected**:
+  1. Supervised defect-uncertainty estimators: Rejected to maintain open-vocabulary capability on unseen industrial defect classes without label leakage (Invariant 9.4).
+  2. Uncalibrated raw dispersion ratios: Rejected because disparate scales across branches would destabilise downstream fusion weights.
+
+## 2026-11-21 — T3 Adaptive DINO/CLIP Weighting
+- **Decision**: Wrap `BranchFuser` in `AdaptiveFuser` (`v3/core/adaptive_fusion.py`), leaving `BranchFuser` completely untouched. Per-image reliabilities $r_d, r_c \in (0, 1]$ are derived from uncertainty signals via `uncertainties_to_reliabilities` ($r_d \leftarrow 0.7 u_{aug} + 0.3 u_{dis}$, $r_c \leftarrow 0.7 u_{prompt} + 0.3 u_{dis}$). Dynamic effective weights apply $f(r) = \text{clip}(lo + r(hi - lo), lo, hi)$ and rescale to preserve $w_d + w_c$.
+- **Reason**: Replaces fixed 0.7/0.3 weights with input-dependent reliability adjustments while guaranteeing baseline equivalence when $r_d == r_c$ or when the feature flag `adaptive_fusion` is false.
+- **Alternatives Rejected**:
+  1. Modifying `v3/core/fusion.py`: Rejected per task specification and Invariant 9.5 (BranchFuser signature and code remain frozen).
+  2. Unconstrained weight scaling without baseline sum conservation: Rejected because unbounded weights shift the score distribution relative to the calibrated decision threshold $\tau$.
+
+## 2026-11-21 — T4 Uncertainty Calibration, Conformal Threshold, and REVIEW Verdict
+- **Decision**:
+  1. Implement `UncertainCalibrator` scaling temperature as $T_{eff} = T(1 + \gamma u)$ with bounded 1-D optimization on NLL; $\gamma=0$ reproduces baseline calibration bit-for-bit.
+  2. Implement `conformal_threshold` computing the $k = \lceil(n+1)(1-\alpha)\rceil$-th smallest score, returning explicit `threshold=None` and `status="insufficient_calibration_normals"` if $k > n$.
+  3. Implement `decide_with_review` wrapping `decide_verdict` to return `REVIEW` when score-rule PASS/REWORK outcomes exceed `review_u`; safety-critical RECAPTURE and hard REJECT are strictly non-overridable.
+  4. With explicit user authorization, updated `v3/core/contracts.py:54` and `v3/core/report.py:17` to permit `"REVIEW"` in `Result.verdict` and `ALLOWED_VERDICTS`.
+- **Reason**: Guarantees finite-sample false reject control $\le \alpha$ under exchangeability, softens high-uncertainty overconfidence via temperature scaling, and isolates ambiguous borderline parts for human inspector triage.
+- **Alternatives Rejected**:
+  1. Unconstrained multi-parameter temperature re-tuning: Rejected to preserve frozen baseline parameters $T$ and $b$.
+  2. Silent fallback on small normal sets: Rejected per Invariant 4.4; insufficient calibration normals must visibly report `status="insufficient_calibration_normals"`.
+  3. Overriding RECAPTURE on blurred/underexposed images: Rejected because optical quality check failures must always trigger physical recapture.
+
+## 2026-11-21 — T5 Uncertainty Evaluation Metrics & Driver
+- **Decision**: Implement pure uncertainty metrics in `v3/core/uncertainty_metrics.py` (Brier score, NLL, risk-coverage curve with AURC, defect-type recall at FRR, uncertainty-error AUROC) and the evaluation driver in `v3/eval/step7_adaptive_eval.py`. Baseline numbers are loaded strictly at run time from `v3/docs/results/final_pipeline_results.json` (Invariant 9.7). Outputs are written to `results_dir` (Invariant 9.1).
+- **Reason**: Enables automated side-by-side comparison across all feature flag variants on held-out categories without modifying the frozen repo results directory or asserting improvements.
+- **Alternatives Rejected**:
+  1. Hardcoding baseline values into evaluation scripts: Rejected per Invariant 9.7 (must read baseline from JSON at runtime).
+  2. Modifying `v3/core/report.py` to write adaptive metrics: Rejected in favor of a dedicated output writer (`step7_adaptive_evaluation.json/csv`) in `results_dir`.
+
+## 2026-11-22 — T6 Measurement Validity, Paired Bootstrap & Diagnostics
+- **Decision**: Implement pure paired bootstrap resampling in `v3/core/bootstrap.py` ($B=1000$ from `adaptive.yaml`), enforce identical-input zero CI guarantee, upgrade `v3/eval/step7_adaptive_eval.py` to recompute `all_off` and assert $|recomputed - baseline| \le 5\times 10^{-5}$ across all 10 held-out categories with identical 10-bin ECE settings, and create `v3/eval/step8_diagnostics.py` covering all 9 diagnostic analyses (reliability bins, score percentiles, signal correlations, effective weights, fitted gamma, prompt winners, failure cases, exploratory sensitivity grids, and k-ref ablation) without writing to the repo.
+- **Reason**: Guarantees rigorous measurement validity, prevents optimistic reporting bias, quantifies paired metric deltas with non-parametric bootstrap intervals, and isolates failure modes without changing scoring, calibration, or decision behavior.
+- **Alternatives Rejected**:
+  1. Parametric paired t-tests: Rejected because AUROC and ECE metric sampling distributions are non-normal and bounded on finite sample sets.
+  2. Modifying baseline values in `final_pipeline_results.json`: Strictly rejected per Invariant 9.1; baseline values remain read-only.
+- **Phase 5 Step A (Branch Comparison)**: status=PASS, elapsed=437.88s (Fused_AUROC=0.9658)
