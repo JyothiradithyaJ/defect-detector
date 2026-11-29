@@ -331,3 +331,39 @@
   - 9.10 (No dataset assumptions): OK
 - **Open questions / assumptions**:
   - Full report saved at `AGENT_REPORT.md`. Root cause of bootstrap defect identified; proposed Task T6b specification drafted in report. Awaiting human execution and instructions.
+
+## T8 — Proxy dataset manifest + loaders
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 0b8ebbd
+- **Files read**:
+  - `v3/docs/PROTOCOL_PROXY_V1.md`
+  - `v3/eval/step3_cache_dino.py`
+  - `v3/eval/step5_compare.py`
+  - `v3/config/default.yaml`
+  - `v3/config/__init__.py`
+- **Plan**:
+  - Create `v3/config/datasets.yaml` with proxy dataset keys and paths from `PROTOCOL_PROXY_V1.md` Section 1.
+  - Create `v3/eval/proxy_datasets.py` (< 300 lines, no model imports) implementing reference/calibration sampling, VisA `1cls.csv` loader with board count checks, LOCO/AutoVI folder loaders with SHA-256 deduplication, and PCB-Defect COCO/OBB axis-aligned crop loader.
+  - Create `v3/eval/proxy_manifest.py` (< 300 lines) CLI writing `D:\defect_cache\proxy\manifest_<key>.json`.
+  - Create `v3/tests/test_proxy_datasets.py` (< 300 lines) with synthetic `tmp_path` tests.
+  - List new files in `MANIFEST.md` and log T8 in `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/config/datasets.yaml` — 38 lines
+  - `v3/eval/proxy_datasets.py` — 289 lines
+  - `v3/eval/proxy_manifest.py` — 163 lines
+  - `v3/tests/test_proxy_datasets.py` — 169 lines
+- **Files modified**:
+  - `MANIFEST.md` — 30 -> 34 lines
+  - `AGENT_LOG.md` — 333 -> 369 lines
+- **Invariants 9.1–9.10**:
+  - 9.1 (Frozen baseline is read-only): OK
+  - 9.2 (Flags default OFF; OFF means identical): OK
+  - 9.3 (New settings isolated; no default.yaml edits): OK
+  - 9.4 (No label leakage): OK (disjoint references, calibration normals, and AutoVI SHA-256 dedupe enforced)
+  - 9.5 (Existing public behaviour preserved): OK
+  - 9.6 (Verdicts): N/A
+  - 9.7 (Evidence rule for results): OK
+  - 9.8 (Oversized existing files untouched): OK
+  - 9.9 (Open-vocabulary means data, not code): OK
+  - 9.10 (No dataset assumptions): OK
+- **Open questions / assumptions**:
+  - Unverified on real disk without running: exact JSON filename/OBB field layout under `D:\data\pcb_defect_v2\reannotated` and whether VisA `1cls.csv` has exact folder counts matching `VISA_EXPECTED_COUNTS`.

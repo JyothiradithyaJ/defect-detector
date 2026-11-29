@@ -28,3 +28,7 @@ v3/tests/test_bootstrap.py — Unit tests for paired bootstrap, CI brackets, zer
 v3/tests/test_step8_diagnostics.py — Unit tests for Step 8 diagnostics, hand-computed metrics, tolerance checks, and dry-run isolation — test functions
 MANIFEST.md — Project memory manifest of files added or modified — project tracking
 AGENT_LOG.md — Progress reporting execution log per task — project tracking
+v3/config/datasets.yaml — Proxy evaluation dataset roots and keys config — dataset keys and manifest_dir
+v3/eval/proxy_datasets.py — Proxy dataset loaders matching step5 DatasetSample format — ProxyDatasetSplit, sample_references_and_calibration, load_visa_board, load_loco_dataset, load_autovi_dataset, load_pcb_type_dataset
+v3/eval/proxy_manifest.py — CLI driver building proxy dataset manifest JSONs outside repo — main, load_split_by_key, build_manifest_dict
+v3/tests/test_proxy_datasets.py — Synthetic tmp_path unit tests for proxy loaders and manifest CLI — test functions
