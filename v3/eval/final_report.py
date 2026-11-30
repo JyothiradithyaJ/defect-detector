@@ -187,7 +187,7 @@ def build_report_data(
         for (ds, cat), grp in sorted(by_set.items()):
             rep = grp[0]
             clip_table.append({
-                "set": f"visa_{cat}" if ds == "visa" else cat,
+                "set": f"visa_{cat}" if cat in {"pcb1", "pcb2", "pcb3", "pcb4"} else cat,
                 "n": int(len(rep.labels)),
                 "n_normals": int(np.sum(rep.labels == 0)),
                 "n_anomalies": int(np.sum(rep.labels == 1)),

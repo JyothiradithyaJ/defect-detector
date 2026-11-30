@@ -213,7 +213,7 @@ def verify_runs_clip_scores(
     errors: list[str] = []
     clip_table: list[dict[str, Any]] = []
     for (ds, cat), grp in sorted(by_set.items()):
-        key = f"visa_{cat}" if ds == "visa" else cat
+        key = f"visa_{cat}" if cat in {"pcb1", "pcb2", "pcb3", "pcb4"} else cat
         ref_paths = [Path(str(p)) for p in grp[0].paths]
         cf_scores = np.asarray(cache_free_fn(ref_paths, key), dtype=np.float64)
         cf_auroc = safe_auroc(grp[0].labels, cf_scores)
