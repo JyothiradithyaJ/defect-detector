@@ -23,7 +23,14 @@ from v3.core.dino_multilayer import (
 )
 from v3.core.fusion import BranchFuser
 from v3.eval.metrics import image_auroc
-from v3.eval.ml_clip_gate import build_verified_clip_scorer, run_clip_gate, run_clip_verify, run_mvtec_gate
+from v3.eval.ml_clip_gate import (
+    build_verified_clip_scorer,
+    compute_clip_weights_id,
+    run_clip_gate,
+    run_clip_verify,
+    run_mvtec_gate,
+    verify_dumps_cache_free,
+)
 from v3.eval.proxy_datasets import KEYS as PROXY_KEYS, load_dataset, sample_references_and_calibration
 from v3.eval.splits import DatasetSample, discover_mvtec_samples
 from v3.eval.step3_cache_dino import discover_train_normals
@@ -155,6 +162,7 @@ def run_ml_eval_for_dataset(
     clip_auroc = float(image_auroc(labels, test_clip)) if (clip_scorer is not None and has_two_classes) else float("nan")
     fused_auroc = float(image_auroc(labels, fused_test)) if has_two_classes else float("nan")
     clip_source = str(getattr(getattr(clip_scorer, "extractor", None), "pretrained_source", "none"))
+    clip_weights_id = compute_clip_weights_id(clip_scorer) if clip_scorer is not None else "none"
     total_sec = time.perf_counter() - t0
 
     # 6. Baseline Gate Check if requested
@@ -186,7 +194,7 @@ def run_ml_eval_for_dataset(
     summary = {
         "dataset": key, "k": k, "seed": seed, "layers": list(layers), "ref_rot": ref_rot,
         "is_free_pose": is_free_pose(key, pose_map), "topk_frac": topk_frac,
-        "clip_source": clip_source, "git_commit": get_git_commit(),
+        "clip_source": clip_source, "clip_weights_id": clip_weights_id, "git_commit": get_git_commit(),
         "config_hash": load_v3_config(DEFAULT_CONFIG_PATH).config_hash,
         "auroc": auroc, "clip_auroc": clip_auroc, "fused_auroc": fused_auroc,
         "weights": {"w_d": 0.7, "w_c": 0.3},
@@ -213,7 +221,10 @@ def should_skip_existing(npz_path: Path, json_path: Path, expected: dict[str, An
     except (OSError, json.JSONDecodeError) as exc:
         print(f"[NO-SKIP] {npz_path.stem}: unreadable sidecar ({exc})")
         return False
-    for field in ("layers", "ref_rot", "topk_frac", "clip_source"):
+    fields = ["layers", "ref_rot", "topk_frac", "clip_source"]
+    if "clip_weights_id" in expected:
+        fields.append("clip_weights_id")
+    for field in fields:
         if field not in meta:
             print(f"[NO-SKIP] {npz_path.stem}: sidecar missing '{field}'")
             return False
@@ -245,12 +256,16 @@ def main() -> None:
     parser.add_argument("--clip-gate", action="store_true", help="Verify CLIP-only AUROC on pcb1/pcb3/pcb4 within 1e-3.")
     parser.add_argument("--mvtec-gate", action="store_true", help="Verify MVTec CLIP+DINO AUROC on bottle/screw within 1e-3.")
     parser.add_argument("--clip-verify", action="store_true", help="Read-only cache-free 20-image CLIP verification vs T9/round-2.")
+    parser.add_argument("--verify-dumps", action="store_true", help="Verify all dumps in --dir cache-free once per set (max diff < 1e-3).")
     parser.add_argument("--skip-existing", action="store_true")
     parser.add_argument("--force", action="store_true", help="Re-run even if existing sidecar matches.")
     args = parser.parse_args()
 
     if args.clip_verify:
         run_clip_verify(data_root=args.data_root, proxy_dir=args.baseline_dir, device=args.device, keys=tuple(args.keys))
+        return
+    if args.verify_dumps:
+        verify_dumps_cache_free(dump_dir=args.dir, baseline_dir=args.baseline_dir, device=args.device)
         return
 
     clip_sc = build_verified_clip_scorer(device=args.device)
@@ -266,7 +281,8 @@ def main() -> None:
     ext = MultiLayerDINOExtractor(layers=layers, device=args.device)
     clip_mem: dict[str, float] = {}
     clip_source = str(getattr(getattr(clip_sc, "extractor", None), "pretrained_source", "none"))
-    expected_meta = {"layers": list(layers), "ref_rot": args.ref_rot, "topk_frac": args.topk_frac, "clip_source": clip_source}
+    clip_weights_id = compute_clip_weights_id(clip_sc)
+    expected_meta = {"layers": list(layers), "ref_rot": args.ref_rot, "topk_frac": args.topk_frac, "clip_source": clip_source, "clip_weights_id": clip_weights_id}
 
     for target in targets:
         for seed in args.seeds:

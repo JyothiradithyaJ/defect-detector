@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import subprocess
 from typing import Any
 
 import numpy as np
@@ -17,9 +18,12 @@ REQUIRED_SIDECAR_FIELDS: tuple[str, ...] = (
     "ref_rot",
     "topk_frac",
     "clip_source",
+    "clip_weights_id",
     "git_commit",
     "config_hash",
 )
+
+PRE_CLIP_FIX_COMMITS: frozenset[str] = frozenset({"9f98b26", "0b8ebbd", "36c64b4", "994fcc2"})
 
 
 class IntegrityError(ValueError):
@@ -39,6 +43,7 @@ class RunRecord:
     ref_rot: str
     topk_frac: float | None
     clip_source: str | None
+    clip_weights_id: str | None
     git_commit: str | None
     config_hash: str | None
     missing_fields: tuple[str, ...]
@@ -130,6 +135,7 @@ def load_run(npz_path: Path) -> RunRecord:
         npz_path=npz_path, json_path=json_path, dataset=dataset, category=category, seed=seed,
         layers=layers, ref_rot=ref_rot, topk_frac=topk_frac,
         clip_source=str(meta["clip_source"]) if meta.get("clip_source") is not None else None,
+        clip_weights_id=str(meta["clip_weights_id"]) if meta.get("clip_weights_id") is not None else None,
         git_commit=str(meta["git_commit"]) if meta.get("git_commit") is not None else None,
         config_hash=str(meta["config_hash"]) if meta.get("config_hash") is not None else None,
         missing_fields=missing, labels=labels, paths=paths, dino_scores=dino, clip_scores=clip,
@@ -137,8 +143,26 @@ def load_run(npz_path: Path) -> RunRecord:
     )
 
 
+def _is_pre_clip_fix_commit(commit: str | None) -> bool:
+    if not commit:
+        return False
+    c = commit.strip()
+    if c in PRE_CLIP_FIX_COMMITS:
+        return True
+    try:
+        res = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", c, "9f98b26"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        return res.returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def check_integrity(runs: list[RunRecord]) -> list[str]:
-    """Validate sidecar fields, clip_source, topk_frac consistency, and label/path alignment."""
+    """Validate sidecar fields, clip_source, git_commit, topk_frac consistency, and label/path alignment."""
     errors: list[str] = []
     for r in runs:
         if r.json_path is None:
@@ -147,6 +171,8 @@ def check_integrity(runs: list[RunRecord]) -> list[str]:
             errors.append(f"{r.json_path.name} missing required fields: {list(r.missing_fields)}")
         if r.clip_source is not None and r.clip_source.strip().lower() == "openai":
             errors.append(f"{r.npz_path.name}: clip_source is 'openai' (must be pretrained snapshot)")
+        if _is_pre_clip_fix_commit(r.git_commit):
+            errors.append(f"{r.npz_path.name}: git_commit {r.git_commit!r} predates CLIP fix commit")
 
     topk_vals = {r.topk_frac for r in runs if r.topk_frac is not None}
     if len(topk_vals) > 1:
@@ -164,6 +190,67 @@ def check_integrity(runs: list[RunRecord]) -> list[str]:
             if ref.paths.shape != other.paths.shape or not np.array_equal(ref.paths, other.paths):
                 errors.append(f"Path mismatch in ({ds}, {cat}): {ref.npz_path.name} vs {other.npz_path.name}")
     return errors
+
+
+def verify_runs_clip_scores(
+    runs: list[RunRecord],
+    clip_ref_dir: Path | None = None,
+    tol: float = 1e-3,
+    cache_free_fn: Any = None,
+) -> tuple[list[RunRecord], list[str], list[dict[str, Any]]]:
+    """Verify clip_scores per set against round-2 cache or cache-free recompute; exclude & fail if diff >= tol."""
+    if not runs:
+        return [], [], []
+    by_set: dict[tuple[str, str], list[RunRecord]] = {}
+    for r in runs:
+        by_set.setdefault((r.dataset, r.category), []).append(r)
+
+    if cache_free_fn is None:
+        from v3.eval.ml_clip_gate import score_paths_cache_free
+        cache_free_fn = score_paths_cache_free
+
+    passed: list[RunRecord] = []
+    errors: list[str] = []
+    clip_table: list[dict[str, Any]] = []
+    for (ds, cat), grp in sorted(by_set.items()):
+        key = f"visa_{cat}" if ds == "visa" else cat
+        r2_path = (clip_ref_dir / f"scores_{key}_k4_s0_scorer-knn_global.npz") if clip_ref_dir else None
+        if r2_path is not None and r2_path.is_file():
+            with np.load(r2_path, allow_pickle=False) as z:
+                ref_scores = np.asarray(z["clip_score"], dtype=np.float64)
+            ref_kind = "round-2"
+        else:
+            ref_paths = [Path(str(p)) for p in grp[0].paths]
+            ref_scores = np.asarray(cache_free_fn(ref_paths, key), dtype=np.float64)
+            ref_kind = "cache-free"
+
+        worst_diff = 0.0
+        set_ok = True
+        for r in grp:
+            if r.clip_scores.shape != ref_scores.shape:
+                errors.append(f"{r.npz_path.name}: CLIP score length {r.clip_scores.shape} != {ref_scores.shape} ({ref_kind})")
+                set_ok = False
+                continue
+            diff = float(np.max(np.abs(r.clip_scores - ref_scores)))
+            worst_diff = max(worst_diff, diff)
+            if diff >= tol:
+                errors.append(f"{r.npz_path.name}: CLIP score max diff {diff:.6f} >= {tol} vs {ref_kind}")
+                set_ok = False
+            else:
+                passed.append(r)
+
+        rep = grp[0]
+        clip_table.append({
+            "set": key,
+            "n": int(len(rep.labels)),
+            "n_normals": int(np.sum(rep.labels == 0)),
+            "n_anomalies": int(np.sum(rep.labels == 1)),
+            "clip_auroc": safe_auroc(rep.labels, rep.clip_scores),
+            "max_diff": worst_diff,
+            "ref_kind": ref_kind,
+            "status": "PASS" if set_ok else "FAIL",
+        })
+    return passed, errors, clip_table
 
 
 def safe_auroc(labels: np.ndarray, scores: np.ndarray) -> float | None:
@@ -218,19 +305,28 @@ def eval_conformal_and_percentile(
     """Evaluate split conformal and percentile baseline thresholds at each alpha."""
     normals = test_scores[test_labels == 0]
     anomalies = test_scores[test_labels == 1]
+    n_normals = int(len(normals))
+    tol_margin = (1.0 / float(np.sqrt(n_normals))) if n_normals > 0 else 0.0
     rows: list[dict[str, Any]] = []
     for alpha in alphas:
         cres = conformal_threshold(calib_scores, alpha=alpha)
         pct_tau = float(np.percentile(calib_scores, 100.0 * (1.0 - alpha))) if len(calib_scores) else None
-        row: dict[str, Any] = {"alpha": float(alpha), "conformal_status": cres.status}
+        row: dict[str, Any] = {"alpha": float(alpha), "n_normals": n_normals}
         for prefix, tau in (("conformal", cres.threshold), ("percentile", pct_tau)):
             if tau is None:
                 row[prefix] = {"threshold": None, "frr": None, "recall": None, "error": None}
             else:
-                frr = float(np.mean(normals > tau)) if len(normals) else None
+                frr = float(np.mean(normals > tau)) if n_normals else None
                 rec = float(np.mean(anomalies > tau)) if len(anomalies) else None
                 err = float(np.mean((test_scores > tau).astype(np.int64) != test_labels))
                 row[prefix] = {"threshold": float(tau), "frr": frr, "recall": rec, "error": err}
+        conf_frr = row["conformal"]["frr"]
+        if cres.status != "valid":
+            row["calibration_status"] = cres.status
+        elif conf_frr is not None and n_normals > 0 and conf_frr <= float(alpha) + tol_margin:
+            row["calibration_status"] = "nominal met"
+        else:
+            row["calibration_status"] = "exceeds nominal"
         rows.append(row)
     return rows
 

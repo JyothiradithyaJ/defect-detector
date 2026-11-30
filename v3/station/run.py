@@ -121,6 +121,11 @@ class StationRunner:
         self.tau, self.alpha = 0.0, float(self.recipe_cfg.get("alpha", 0.05))
         self.calib_scores: list[float] = []
         self._seen_files: set[str] = {str(r.get("file", "")) for r in _read_jsonl(self.out_dir / "log.jsonl")}
+        self._manifest: dict[str, dict[str, Any]] = {}
+        for mpath in (self.watch_dir / "watch_manifest.json", self.watch_dir.parent / "watch_manifest.json"):
+            if mpath.is_file():
+                self._manifest = json.loads(mpath.read_text(encoding="utf-8"))
+                break
 
     def initialize(self) -> float:
         """Fit scorer, normalizer, and conformal threshold tau from recipe refs and calib dirs."""
@@ -183,6 +188,8 @@ class StationRunner:
                 "layers": self.layers, "clip_weights_source": "disabled (w_c=0.0)",
                 "seconds_per_image": float(time.perf_counter() - t0),
             }
+            if img_path.name in self._manifest:
+                record["is_defect"] = bool(self._manifest[img_path.name]["is_defect"])
             bucket = "pass" if final_res.verdict == "PASS" else ("review" if final_res.verdict == "REVIEW" else "reject")
             shutil.copy2(img_path, self.out_dir / bucket / img_path.name)
             if final_res.verdict == "REVIEW":
@@ -241,7 +248,7 @@ def prepare_demo_dataset(visa_root: Path, out_dir: Path, category: str = "pcb1",
     if not csv_path.exists():
         raise FileNotFoundError(f"VisA split CSV not found: {csv_path}")
     train_normals: list[Path] = []
-    test_images: list[Path] = []
+    test_images: list[tuple[Path, str]] = []
     with csv_path.open("r", encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             if str(row.get("object", "")).strip() != category:
@@ -252,16 +259,23 @@ def prepare_demo_dataset(visa_root: Path, out_dir: Path, category: str = "pcb1",
             if split == "train" and label == "normal":
                 train_normals.append(root / rel_img)
             elif split == "test":
-                test_images.append(root / rel_img)
+                test_images.append((root / rel_img, label))
     train_normals.sort(key=lambda p: p.as_posix())
-    test_images.sort(key=lambda p: p.as_posix())
+    test_images.sort(key=lambda item: item[0].as_posix())
     if len(train_normals) <= k_refs:
         raise ValueError(f"Need > {k_refs} train normal images for {category}, found {len(train_normals)}.")
     out = Path(out_dir)
-    for sub, srcs in (("refs", train_normals[:k_refs]), ("calib", train_normals[k_refs:]), ("watch", test_images)):
+    for sub, srcs in (("refs", train_normals[:k_refs]), ("calib", train_normals[k_refs:])):
         (out / sub).mkdir(parents=True, exist_ok=True)
         for idx, src in enumerate(srcs):
             shutil.copy2(src, out / sub / f"{idx:04d}_{src.name}")
+    (out / "watch").mkdir(parents=True, exist_ok=True)
+    manifest: dict[str, dict[str, Any]] = {}
+    for idx, (src, lbl) in enumerate(test_images):
+        fname = f"{idx:04d}_{src.name}"
+        shutil.copy2(src, out / "watch" / fname)
+        manifest[fname] = {"is_defect": lbl not in {"normal", "good", "0"}, "label": lbl}
+    (out / "watch_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return {"refs": k_refs, "calib": len(train_normals) - k_refs, "watch": len(test_images)}
 
 
@@ -291,8 +305,20 @@ def main(argv: list[str] | None = None) -> int:
     runner = StationRunner(load_recipe(ns.recipe), ns.watch, ns.out)
     runner.initialize()
     while True:
-        runner.process_once()
-        if ns.once: return 0
+        recs = runner.process_once()
+        if ns.once:
+            counts = {v: sum(1 for r in recs if r.get("verdict") == v) for v in ("PASS", "REVIEW", "REJECT")}
+            labeled = [r for r in recs if "is_defect" in r]
+            if labeled:
+                defs = [r for r in labeled if r["is_defect"]]
+                norms = [r for r in labeled if not r["is_defect"]]
+                rec_rate = sum(1 for r in defs if r["verdict"] == "REJECT") / len(defs) if defs else float("nan")
+                frr = sum(1 for r in norms if r["verdict"] != "PASS") / len(norms) if norms else float("nan")
+                lbl_str = f" | recall={rec_rate:.4f} frr={frr:.4f} (n={len(labeled)})"
+            else:
+                lbl_str = ""
+            print(f"[STATION ONCE] tau={runner.tau:.6f} | counts={counts}{lbl_str} | config_hash={runner.config_hash} | recipe_hash={runner.recipe_hash}")
+            return 0
         time.sleep(ns.poll_interval)
 
 

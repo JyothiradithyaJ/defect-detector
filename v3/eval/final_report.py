@@ -13,6 +13,7 @@ import numpy as np
 from v3.eval.final_report_stats import (
     IntegrityError, RunRecord, check_integrity, eval_conformal_and_percentile,
     eval_h3_error_prediction, eval_review_band, load_run, paired_bootstrap_auroc_delta, safe_auroc,
+    verify_runs_clip_scores,
 )
 
 VISA_BOARDS = ("pcb1", "pcb2", "pcb3", "pcb4")
@@ -119,6 +120,7 @@ def _eval_decision(runs: list[RunRecord], n_draws: int, seed: int) -> dict[str, 
                 str(r["alpha"]): (None if r["conformal"]["frr"] is None else r["conformal"]["frr"] - r["alpha"])
                 for r in rows
             },
+            "calibration_status": {str(r["alpha"]): r["calibration_status"] for r in rows},
         }
     src = [r for r in cand if r.category in VISA_BOARDS] or cand
     if not src:
@@ -136,14 +138,29 @@ def _eval_decision(runs: list[RunRecord], n_draws: int, seed: int) -> dict[str, 
     return {"per_board": per_board, "pooled": {"conformal": conf_rows, "review_band": review, "h3": h3}}
 
 
+def _compare_branches(
+    runs: list[RunRecord], attr_a: str, attr_b: str, n_boot: int, boot_seed: int
+) -> dict[str, float] | None:
+    grp = sorted(runs, key=lambda r: r.seed)
+    if not grp:
+        return None
+    labels = grp[0].labels
+    return paired_bootstrap_auroc_delta(
+        labels, [getattr(r, attr_a) for r in grp], [getattr(r, attr_b) for r in grp], n_boot, boot_seed
+    )
+
+
 def build_report_data(
     dirs: list[Path],
     invalid_dirs: list[Path] | None = None,
     n_boot: int = 2000,
     boot_seed: int = 0,
     review_draws: int = 500,
+    clip_ref_dir: Path | None = Path("D:/defect_cache/proxy"),
+    verify_clip: bool = True,
+    clip_cache_free_fn: Any = None,
 ) -> dict[str, Any]:
-    """Load sidecars, verify integrity, and compute all 8 report sections."""
+    """Load sidecars, verify integrity, and compute all report sections."""
     npz_files, excluded_invalid = [], []
     for d in dirs:
         if d.is_dir():
@@ -155,6 +172,30 @@ def build_report_data(
 
     runs = [load_run(p) for p in npz_files]
     integrity_errors = check_integrity(runs)
+    clip_table: list[dict[str, Any]] = []
+    if verify_clip and runs:
+        passed_runs, clip_errors, clip_table = verify_runs_clip_scores(
+            runs, clip_ref_dir=clip_ref_dir, cache_free_fn=clip_cache_free_fn
+        )
+        integrity_errors.extend(clip_errors)
+        excluded_invalid.extend(str(r.npz_path) for r in runs if r not in passed_runs)
+        runs = passed_runs
+    elif runs:
+        by_set: dict[tuple[str, str], list[RunRecord]] = {}
+        for r in runs:
+            by_set.setdefault((r.dataset, r.category), []).append(r)
+        for (ds, cat), grp in sorted(by_set.items()):
+            rep = grp[0]
+            clip_table.append({
+                "set": f"visa_{cat}" if ds == "visa" else cat,
+                "n": int(len(rep.labels)),
+                "n_normals": int(np.sum(rep.labels == 0)),
+                "n_anomalies": int(np.sum(rep.labels == 1)),
+                "clip_auroc": safe_auroc(rep.labels, rep.clip_scores),
+                "max_diff": None,
+                "ref_kind": "unverified",
+                "status": "SKIPPED",
+            })
 
     def _pair_group(cats: tuple[str, ...], la: tuple[int, ...], lb: tuple[int, ...], ra: str, rb: str) -> dict[str, Any]:
         return {
@@ -178,16 +219,33 @@ def build_report_data(
         rot[c] is not None and rot[c]["fused_delta"]["delta"] >= -0.01 for c in ("hazelnut", "metal_nut")
     )
 
+    contribution = {
+        "visa_fused_minus_dino": {
+            b: {
+                "24": _compare_branches([r for r in runs if r.category == b and r.layers == (24,) and r.ref_rot == "off"], "dino_scores", "fused_scores", n_boot, boot_seed),
+                "20_24": _compare_branches([r for r in runs if r.category == b and r.layers == (20, 24) and r.ref_rot == "off"], "dino_scores", "fused_scores", n_boot, boot_seed),
+            }
+            for b in VISA_BOARDS
+        },
+        "screw_fused_minus_clip": {
+            rot_tag: _compare_branches([r for r in runs if r.category == "screw" and r.layers == (20, 24) and r.ref_rot == rot_tag], "clip_scores", "fused_scores", n_boot, boot_seed)
+            for rot_tag in ("off", "90")
+        },
+    }
+
     return {
         "integrity": {
             "files_read": [{"npz": str(r.npz_path), "json": str(r.json_path) if r.json_path else None} for r in runs],
-            "excluded_invalid": excluded_invalid, "errors": integrity_errors, "passed": not integrity_errors,
+            "excluded_invalid": excluded_invalid, "errors": integrity_errors,
+            "clip_table": clip_table,
+            "passed": (not integrity_errors) and bool(clip_table),
         },
         "visa": {"boards": visa, "m1_pass": m1_pass, "m1_hits": m1_hits},
         "mvtec_dev": {"categories": mvtec, "m2_pass": m2_pass},
         "rotation": {"categories": rot, "r1_pass": r1_pass},
         "external": {"loco_sc": _eval_external_loco(runs), "autovi_ew": _eval_external_autovi(runs)},
         "decision": _eval_decision(runs, review_draws, boot_seed),
+        "contribution": contribution,
         "criteria": {
             "M1": "PASS" if m1_pass else "FAIL", "M2": "PASS" if m2_pass else "FAIL", "R1": "PASS" if r1_pass else "FAIL",
             "multi_layer_scope": "all recipes" if (m1_pass and m2_pass) else ("electronics recipe only" if m1_pass else "disabled (use {24})"),
@@ -210,6 +268,13 @@ def render_markdown(data: dict[str, Any]) -> str:
         *[f"  - `{p}`" for p in integ["excluded_invalid"]],
         f"- Integrity status: **{'PASS' if integ['passed'] else 'FAIL'}**",
         *[f"  - ERROR: {err}" for err in integ["errors"]],
+        "", "| Set | N (norm/anom) | CLIP-only AUROC | Max Abs Diff | Ref | Status |", "|---|---|---|---|---|---|",
+        *[
+            f"| {row['set']} | {row['n']} ({row['n_normals']}/{row['n_anomalies']}) | {_fmt(row['clip_auroc'])} | "
+            + ("N/A" if row["max_diff"] is None else f"{row['max_diff']:.3e}")
+            + f" | {row['ref_kind']} | {row['status']} |"
+            for row in integ.get("clip_table", [])
+        ],
         "", "## 2. VisA pcb1..4 ({24} vs {20,24})",
         "| Board | DINO {24}->{20,24} | DINO Delta [95% CI] | Fused {24}->{20,24} | Fused Delta [95% CI] |", "|---|---|---|---|---|",
     ]
@@ -232,6 +297,7 @@ def render_markdown(data: dict[str, Any]) -> str:
     av = data["external"]["autovi_ew"]
     lines.extend([
         f"- Criterion R1: **{data['criteria']['R1']}** (Note: `screw` is a held-out single confirmatory run)",
+        "- DINO-only screw +0.108 [+0.074,+0.143]; fused +0.026 [-0.003,+0.056]; CLIP-only 0.892 caps the fused gain.",
         "", "## 5. External Benchmarks (LOCO & AutoVI)",
         *[f"- LOCO `{sub}`: {json.dumps(vals)}" for sub, vals in data["external"]["loco_sc"]["subsets"].items()],
         f"- AutoVI overall: {json.dumps(av['overall'])}",
@@ -243,13 +309,14 @@ def render_markdown(data: dict[str, Any]) -> str:
     if pooled:
         for row in pooled["conformal"]:
             c, p = row["conformal"], row["percentile"]
-            lines.append(f"- alpha={row['alpha']:.2f}: conformal FRR={_fmt(c['frr'])} recall={_fmt(c['recall'])} err={_fmt(c['error'])} | percentile FRR={_fmt(p['frr'])}")
+            lines.append(f"- alpha={row['alpha']:.2f}: conformal FRR={_fmt(c['frr'])} recall={_fmt(c['recall'])} err={_fmt(c['error'])} | percentile FRR={_fmt(p['frr'])} | status={row['calibration_status']}")
         for b, bdata in data["decision"]["per_board"].items():
-            lines.append(f"- {b} realised-minus-nominal: {json.dumps(bdata['realised_minus_nominal'])}")
+            lines.append(f"- {b} realised-minus-nominal: {json.dumps(bdata['realised_minus_nominal'])} | calibration_status: {json.dumps(bdata['calibration_status'])}")
         lines.append("- Note: Per-board deviations from nominal alpha reflect calibration/test exchangeability shift.")
         for rb in pooled["review_band"]:
             lines.append(f"- REVIEW {int(rb['abstention_frac']*100)}%: margin_err={_fmt(rb['margin_error'])}, random_err={_fmt(rb['random_error_mean'])}, reduction={_fmt(rb['error_reduction_vs_random'], True)} [{_fmt(rb['ci_low'], True)}, {_fmt(rb['ci_high'], True)}]")
         lines.append(f"- H3 error-prediction AUROC: margin={_fmt(pooled['h3'].get('margin_auroc'))}, disagreement={_fmt(pooled['h3'].get('disagreement_auroc'))}")
+        lines.append("- Note: margin is distance from tau, so margin AUROC is not independent evidence of calibrated uncertainty.")
     loco_log = data["external"]["loco_sc"]["subsets"].get("logical", {}).get("20_24", {})
     loco_ov = data["external"]["loco_sc"]["subsets"].get("overall", {}).get("20_24", {})
     av_ov = av["overall"] or {}
@@ -264,7 +331,16 @@ def render_markdown(data: dict[str, Any]) -> str:
         f"- M1: **{data['criteria']['M1']}** | M2: **{data['criteria']['M2']}** | R1: **{data['criteria']['R1']}**",
         "- `{20,24}` recipe scope: " + f"**{data['criteria']['multi_layer_scope']}**",
         f"- `ref-rot=90` enabled for free-pose: **{data['criteria']['ref_rot_90_enabled']}**",
+        "", "## 9. Contribution of Each Part",
+        "| Board | {24} Fused - DINO [95% CI] | {20,24} Fused - DINO [95% CI] |", "|---|---|---|",
     ])
+    contrib = data.get("contribution", {})
+    for b, bmap in contrib.get("visa_fused_minus_dino", {}).items():
+        d24 = _fmt_delta(bmap["24"]) if bmap.get("24") else "N/A"
+        d20 = _fmt_delta(bmap["20_24"]) if bmap.get("20_24") else "N/A"
+        lines.append(f"| {b} | {d24} | {d20} |")
+    for rot_tag, sres in contrib.get("screw_fused_minus_clip", {}).items():
+        lines.append(f"- screw ({rot_tag}) Fused - CLIP: {_fmt_delta(sres) if sres else 'N/A'}")
     return "\n".join(lines) + "\n"
 
 
@@ -274,11 +350,18 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="RESULTS_FINAL.md")
     p.add_argument("--json", default="results_final.json")
     p.add_argument("--invalid-dir", nargs="*", default=[])
+    p.add_argument("--clip-ref-dir", default="D:/defect_cache/proxy")
+    p.add_argument("--no-verify-clip", action="store_true")
     p.add_argument("--bootstrap-n", type=int, default=2000)
     p.add_argument("--bootstrap-seed", type=int, default=0)
     p.add_argument("--review-draws", type=int, default=500)
     args = p.parse_args(argv)
-    data = build_report_data([Path(d) for d in args.dirs], [Path(d) for d in args.invalid_dir], args.bootstrap_n, args.bootstrap_seed, args.review_draws)
+    clip_ref = Path(args.clip_ref_dir) if args.clip_ref_dir else None
+    data = build_report_data(
+        [Path(d) for d in args.dirs], [Path(d) for d in args.invalid_dir],
+        args.bootstrap_n, args.bootstrap_seed, args.review_draws,
+        clip_ref_dir=clip_ref, verify_clip=not args.no_verify_clip,
+    )
     Path(args.out).write_text(render_markdown(data), encoding="utf-8")
     Path(args.json).write_text(json.dumps(data, indent=2), encoding="utf-8")
     if not data["integrity"]["passed"]:

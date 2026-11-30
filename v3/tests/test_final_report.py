@@ -81,7 +81,7 @@ def test_conformal_threshold_frr_and_percentile_synthetic() -> None:
     rows = eval_conformal_and_percentile(calib, labels, scores, alphas=(0.01, 0.02, 0.05, 0.10))
     assert [r["alpha"] for r in rows] == [0.01, 0.02, 0.05, 0.10]
     for r in rows:
-        assert r["conformal_status"] == "valid"
+        assert r["calibration_status"] in {"nominal met", "exceeds nominal"}
         assert r["conformal"]["threshold"] >= r["percentile"]["threshold"]
         assert 0.0 <= r["conformal"]["frr"] <= r["alpha"] + 0.05
         assert r["conformal"]["recall"] > 0.70
@@ -89,7 +89,7 @@ def test_conformal_threshold_frr_and_percentile_synthetic() -> None:
 
     # Insufficient calibration normals for alpha=0.01 (needs n >= 99)
     small_rows = eval_conformal_and_percentile(calib[:20], labels, scores, alphas=(0.01,))
-    assert small_rows[0]["conformal_status"] == "insufficient_calibration_normals"
+    assert small_rows[0]["calibration_status"] == "insufficient_calibration_normals"
     assert small_rows[0]["conformal"]["threshold"] is None
 
 
@@ -123,7 +123,8 @@ def test_integrity_failure_on_label_mismatch_and_invalid_sidecar_synthetic(tmp_p
         "ref_rot": "off",
         "topk_frac": 0.01,
         "clip_source": "laion2b_s34b_b79k_snapshot",
-        "git_commit": "abc1234",
+        "clip_weights_id": "test_wid",
+        "git_commit": "fb54496",
         "config_hash": "deadbeef",
     }
     labels0 = np.array([0, 0, 1, 1], dtype=np.int64)
@@ -171,7 +172,7 @@ def test_end_to_end_synthetic_report_cli(tmp_path: Path) -> None:
                 {
                     "dataset": "visa", "category": cat, "seed": 0, "layers": layers,
                     "ref_rot": "off", "topk_frac": 0.01, "clip_source": "local_snapshot",
-                    "git_commit": "abc123", "config_hash": "hash1",
+                    "clip_weights_id": "test_wid", "git_commit": "fb54496", "config_hash": "hash1",
                 },
                 labels, s, s_weak, s, calib_fused=calib,
             )
@@ -181,17 +182,46 @@ def test_end_to_end_synthetic_report_cli(tmp_path: Path) -> None:
     rc = main([
         "--dirs", str(runs_dir), "--invalid-dir", str(inv_dir),
         "--out", str(out_md), "--json", str(out_json),
-        "--bootstrap-n", "200", "--review-draws", "100",
+        "--no-verify-clip", "--bootstrap-n", "200", "--review-draws", "100",
     ])
     assert rc == 0
     md = out_md.read_text(encoding="utf-8")
     for heading in (
         "## 1. Data Integrity", "## 2. VisA pcb1..4", "## 3. MVTec Dev Regression",
         "## 4. Rotation", "## 5. External Benchmarks", "## 6. Decision Layer",
-        "## 7. Limits Table", "## 8. Criteria Summary",
+        "## 7. Limits Table", "## 8. Criteria Summary", "## 9. Contribution of Each Part",
     ):
         assert heading in md
+    assert "margin is distance from tau" in md
     parsed = json.loads(out_json.read_text(encoding="utf-8"))
     assert parsed["integrity"]["passed"] is True
     assert parsed["visa"]["m1_pass"] is True
     assert str(inv_dir / "bad_run.npz") in parsed["integrity"]["excluded_invalid"]
+
+
+def test_hard_clip_gate_and_pre_fix_commit_rejected(tmp_path: Path) -> None:
+    """Verify pre-CLIP-fix commits and clip_scores diffs >= 1e-3 fail integrity."""
+    from v3.eval.final_report import build_report_data
+
+    labels = np.array([0, 0, 1, 1], dtype=np.int64)
+    s = np.array([0.1, 0.2, 0.8, 0.9], dtype=np.float64)
+    bad_clip = np.array([0.5, 0.5, 0.5, 0.5], dtype=np.float64)
+    _write_synthetic_run(
+        tmp_path,
+        "pcb1_bad",
+        {
+            "dataset": "visa", "category": "pcb1", "seed": 0, "layers": [24],
+            "ref_rot": "off", "topk_frac": 0.003, "clip_source": "local_snapshot",
+            "clip_weights_id": "wid1", "git_commit": "9f98b26", "config_hash": "h1",
+        },
+        labels, s, bad_clip, s,
+    )
+    data = build_report_data(
+        [tmp_path], verify_clip=True, clip_ref_dir=None,
+        clip_cache_free_fn=lambda paths, key: s, n_boot=50, review_draws=20,
+    )
+    assert data["integrity"]["passed"] is False
+    joined = "\n".join(data["integrity"]["errors"])
+    assert "predates CLIP fix commit" in joined
+    assert "CLIP score max diff" in joined
+    assert len(data["integrity"]["files_read"]) == 0

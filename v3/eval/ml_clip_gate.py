@@ -18,10 +18,23 @@ from v3.eval.proxy_datasets import (
     KEYS as PROXY_KEYS,
     load_dataset,
     sample_references_and_calibration,
+    sha256_file,
     to_step5_samples,
 )
 from v3.eval.splits import DatasetSample, discover_mvtec_samples
 from v3.eval.step3_cache_dino import discover_train_normals
+
+_WEIGHTS_ID_CACHE: dict[str, str] = {}
+
+ROUND2_CLIP_TARGETS: dict[str, float] = {
+    "visa_pcb1": 0.6662,
+    "visa_pcb2": 0.7523,
+    "visa_pcb3": 0.6911,
+    "visa_pcb4": 0.8831,
+    "loco_sc": 0.5676,
+    "autovi_ew": 0.4515,
+    "screw": 0.8918,
+}
 
 GATE_TARGETS: dict[str, dict[str, float]] = {
     "clip": {
@@ -242,3 +255,113 @@ def run_clip_verify(
             print(f"T9_orig=missing | Spearman vs round2={rho_r2:.6f} (max|diff|={max_r2:.3e})")
             agree = "round-2" if max_r2 < 1e-3 else "neither"
         print(f"CONCLUSION ({key}): cache-free scores agree with {agree}.")
+
+
+def compute_clip_weights_id(clip_scorer: Any) -> str:
+    """Return a deterministic weights identifier for the loaded CLIP checkpoint."""
+    src = str(getattr(getattr(clip_scorer, "extractor", None), "pretrained_source", "none"))
+    if src in _WEIGHTS_ID_CACHE:
+        return _WEIGHTS_ID_CACHE[src]
+    p = Path(src)
+    wid = f"{p.name}:{sha256_file(p)[:12]}" if p.is_file() else src
+    _WEIGHTS_ID_CACHE[src] = wid
+    return wid
+
+
+def score_paths_cache_free(
+    paths: list[Path],
+    key: str,
+    device: str | None = None,
+    clip_scorer: Any = None,
+) -> np.ndarray:
+    """Score a list of image paths with CLIP, bypassing any visual_embeddings cache."""
+    from PIL import Image
+    from v3.core.features import CachedVisualFeatures
+
+    sc = clip_scorer or build_verified_clip_scorer(device=device)
+    ext = sc.extractor
+    ext._ensure_model_loaded()
+    orig_get = ext.get_features
+
+    def _nocache(image_path: Path) -> CachedVisualFeatures:
+        with Image.open(image_path) as img:
+            orig = img.convert("RGB")
+            flip = orig.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            g, p, f = ext._extract_visual_features_raw(orig)
+            gf, pf, ff = ext._extract_visual_features_raw(flip)
+        grid, dim = ext.spec["patch_grid"], ext.spec["embedding_dim"]
+        dt = np.float16 if ext.precision == "fp16" else np.float32
+        return CachedVisualFeatures(
+            global_embedding=g.squeeze(0).float().cpu().numpy().astype(dt).astype(np.float32),
+            global_embedding_flipped=gf.squeeze(0).float().cpu().numpy().astype(dt).astype(np.float32),
+            patch_embeddings=p.squeeze(0).reshape(grid, grid, dim).float().cpu().numpy().astype(dt).astype(np.float32),
+            patch_embeddings_flipped=pf.squeeze(0).reshape(grid, grid, dim).float().cpu().numpy().astype(dt).astype(np.float32),
+            final_patch_tokens=f.squeeze(0).reshape(grid, grid, dim).float().cpu().numpy().astype(dt).astype(np.float32),
+            final_patch_tokens_flipped=ff.squeeze(0).reshape(grid, grid, dim).float().cpu().numpy().astype(dt).astype(np.float32),
+        )
+
+    ext.get_features = _nocache  # type: ignore[method-assign]
+    try:
+        scores = [
+            float(sc.score_sample(DatasetSample(f"{key}/{i}_{p.name}", key, "unknown", 0, p, None), metric_max_side=256, need_heatmap=False)[0])
+            for i, p in enumerate(paths)
+        ]
+    finally:
+        ext.get_features = orig_get  # type: ignore[method-assign]
+    return np.asarray(scores, dtype=np.float64)
+
+
+def verify_dumps_cache_free(
+    dump_dir: Path,
+    baseline_dir: Path = Path("D:/defect_cache/proxy"),
+    device: str | None = None,
+    tol: float = 1e-3,
+) -> dict[str, Any]:
+    """Recompute CLIP scores cache-free once per set and verify every dump in dump_dir."""
+    npz_files = sorted(dump_dir.glob("*.npz"))
+    if not npz_files:
+        raise FileNotFoundError(f"No .npz dumps found in {dump_dir}")
+
+    by_key: dict[str, list[Path]] = {}
+    for p in npz_files:
+        # e.g. scores_visa_pcb1_k4_s0_layers-24_rot-off.npz -> visa_pcb1
+        stem = p.stem.removeprefix("scores_")
+        key = stem.split("_k")[0]
+        by_key.setdefault(key, []).append(p)
+
+    clip_sc = build_verified_clip_scorer(device=device)
+    summary: dict[str, Any] = {}
+    print(f"{'set':12s} | {'N':>4s} | {'clip_auroc':>10s} | {'max|cf_diff|':>12s} | {'max|r2_diff|':>12s} | status")
+    for key, files in sorted(by_key.items()):
+        with np.load(files[0], allow_pickle=False) as z0:
+            paths = [Path(str(x)) for x in z0["paths"]]
+            labels = np.asarray(z0["labels"], dtype=np.int64)
+        cf_scores = score_paths_cache_free(paths, key=key, device=device, clip_scorer=clip_sc)
+
+        r2_path = baseline_dir / f"scores_{key}_k4_s0_scorer-knn_global.npz"
+        r2_scores = np.asarray(np.load(r2_path, allow_pickle=False)["clip_score"], dtype=np.float64) if r2_path.is_file() else None
+
+        worst_cf, worst_r2, clip_auroc = 0.0, 0.0, float("nan")
+        for f in files:
+            with np.load(f, allow_pickle=False) as z:
+                cs = np.asarray(z["clip_scores"], dtype=np.float64)
+                lbl = np.asarray(z["labels"], dtype=np.int64)
+            if cs.shape != cf_scores.shape:
+                raise AssertionError(f"{f.name}: shape mismatch {cs.shape} vs {cf_scores.shape}")
+            worst_cf = max(worst_cf, float(np.max(np.abs(cs - cf_scores))))
+            if r2_scores is not None:
+                worst_r2 = max(worst_r2, float(np.max(np.abs(cs - r2_scores))))
+            if len(np.unique(lbl)) >= 2:
+                clip_auroc = float(image_auroc(lbl, cs))
+
+        target = ROUND2_CLIP_TARGETS.get(key)
+        target_ok = True if target is None else (abs(clip_auroc - target) < tol)
+        cf_ok = worst_cf < tol
+        r2_ok = True if r2_scores is None else (worst_r2 < tol)
+        ok = cf_ok and r2_ok and target_ok
+        r2_str = f"{worst_r2:12.3e}" if r2_scores is not None else f"{'N/A':>12s}"
+        print(f"{key:12s} | {len(labels):4d} | {clip_auroc:10.4f} | {worst_cf:12.3e} | {r2_str} | {'PASS' if ok else 'FAIL'}")
+        summary[key] = {"n": len(labels), "clip_auroc": clip_auroc, "max_cf_diff": worst_cf, "max_r2_diff": (worst_r2 if r2_scores is not None else None), "passed": ok}
+        if not ok:
+            raise AssertionError(f"CLIP dump verification failed for {key}: cf={worst_cf:.3e}, r2={worst_r2:.3e}, auroc={clip_auroc:.4f} vs target={target}")
+    return summary
