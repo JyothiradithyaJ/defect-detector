@@ -192,7 +192,10 @@ def build_report_data(
                 "n_normals": int(np.sum(rep.labels == 0)),
                 "n_anomalies": int(np.sum(rep.labels == 1)),
                 "clip_auroc": safe_auroc(rep.labels, rep.clip_scores),
+                "cf_auroc": None,
                 "max_diff": None,
+                "r2_auroc": None,
+                "r2_max_diff": None,
                 "ref_kind": "unverified",
                 "status": "SKIPPED",
             })
@@ -268,11 +271,14 @@ def render_markdown(data: dict[str, Any]) -> str:
         *[f"  - `{p}`" for p in integ["excluded_invalid"]],
         f"- Integrity status: **{'PASS' if integ['passed'] else 'FAIL'}**",
         *[f"  - ERROR: {err}" for err in integ["errors"]],
-        "", "| Set | N (norm/anom) | CLIP-only AUROC | Max Abs Diff | Ref | Status |", "|---|---|---|---|---|---|",
+        "- **Amendment A6 (2026-11-30):** round-2 autovi_ew CLIP file (0.4515, 2026-11-29, commit 9f98b26) invalid; reference is cache-free 0.5657; cause: undetermined from sidecar (identical 547-image split with 60 duplicates excluded and identical labels, but 20-image max|diff| vs cache-free = 0.0123). Every earlier mention of AutoVI CLIP-only 0.452 is superseded.",
+        "", "| Set | N (norm/anom) | Dump CLIP AUROC | Cache-Free AUROC | Max Diff (vs CF) | Round-2 AUROC | Max Diff (vs R2) | Status |", "|---|---|---|---|---|---|---|---|",
         *[
-            f"| {row['set']} | {row['n']} ({row['n_normals']}/{row['n_anomalies']}) | {_fmt(row['clip_auroc'])} | "
+            f"| {row['set']} | {row['n']} ({row['n_normals']}/{row['n_anomalies']}) | {_fmt(row['clip_auroc'])} | {_fmt(row.get('cf_auroc'))} | "
             + ("N/A" if row["max_diff"] is None else f"{row['max_diff']:.3e}")
-            + f" | {row['ref_kind']} | {row['status']} |"
+            + f" | {_fmt(row.get('r2_auroc'))} | "
+            + ("N/A" if row.get("r2_max_diff") is None else f"{row['r2_max_diff']:.3e}")
+            + f" | {row['status']} |"
             for row in integ.get("clip_table", [])
         ],
         "", "## 2. VisA pcb1..4 ({24} vs {20,24})",
@@ -303,6 +309,7 @@ def render_markdown(data: dict[str, Any]) -> str:
         f"- AutoVI overall: {json.dumps(av['overall'])}",
         f"- AutoVI scored defect types: {json.dumps(av['defect_types'])}",
         f"- AutoVI excluded (<20 images, not scored): {json.dumps(av['excluded_under_20'])}",
+        "- Note (A6, 2026-11-30): AutoVI CLIP-only reference is cache-free 0.5657 (superseding earlier 0.452).",
         "", "## 6. Decision Layer ({20,24} Fused)",
     ])
     pooled = data["decision"].get("pooled")

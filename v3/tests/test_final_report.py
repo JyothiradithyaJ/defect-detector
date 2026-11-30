@@ -144,7 +144,7 @@ def test_integrity_failure_on_label_mismatch_and_invalid_sidecar_synthetic(tmp_p
     assert "config_hash" in joined
 
     with pytest.raises(IntegrityError):
-        main(["--dirs", str(tmp_path), "--out", str(tmp_path / "R.md"), "--json", str(tmp_path / "r.json")])
+        main(["--dirs", str(tmp_path), "--out", str(tmp_path / "R.md"), "--json", str(tmp_path / "r.json"), "--no-verify-clip"])
 
 
 def test_end_to_end_synthetic_report_cli(tmp_path: Path) -> None:

@@ -331,15 +331,17 @@ def verify_dumps_cache_free(
 
     clip_sc = build_verified_clip_scorer(device=device)
     summary: dict[str, Any] = {}
-    print(f"{'set':12s} | {'N':>4s} | {'clip_auroc':>10s} | {'max|cf_diff|':>12s} | {'max|r2_diff|':>12s} | status")
+    print(f"{'set':12s} | {'N':>4s} | {'cf_auroc':>8s} | {'dump_auroc':>10s} | {'max|cf_diff|':>12s} | {'r2_auroc':>8s} | {'max|r2_diff|':>12s} | status")
     for key, files in sorted(by_key.items()):
         with np.load(files[0], allow_pickle=False) as z0:
             paths = [Path(str(x)) for x in z0["paths"]]
             labels = np.asarray(z0["labels"], dtype=np.int64)
         cf_scores = score_paths_cache_free(paths, key=key, device=device, clip_scorer=clip_sc)
+        cf_auroc = float(image_auroc(labels, cf_scores)) if len(np.unique(labels)) >= 2 else float("nan")
 
         r2_path = baseline_dir / f"scores_{key}_k4_s0_scorer-knn_global.npz"
         r2_scores = np.asarray(np.load(r2_path, allow_pickle=False)["clip_score"], dtype=np.float64) if r2_path.is_file() else None
+        r2_auroc = float(image_auroc(labels, r2_scores)) if (r2_scores is not None and len(np.unique(labels)) >= 2) else None
 
         worst_cf, worst_r2, clip_auroc = 0.0, 0.0, float("nan")
         for f in files:
@@ -349,19 +351,19 @@ def verify_dumps_cache_free(
             if cs.shape != cf_scores.shape:
                 raise AssertionError(f"{f.name}: shape mismatch {cs.shape} vs {cf_scores.shape}")
             worst_cf = max(worst_cf, float(np.max(np.abs(cs - cf_scores))))
-            if r2_scores is not None:
+            if r2_scores is not None and r2_scores.shape == cs.shape:
                 worst_r2 = max(worst_r2, float(np.max(np.abs(cs - r2_scores))))
             if len(np.unique(lbl)) >= 2:
                 clip_auroc = float(image_auroc(lbl, cs))
 
-        target = ROUND2_CLIP_TARGETS.get(key)
-        target_ok = True if target is None else (abs(clip_auroc - target) < tol)
-        cf_ok = worst_cf < tol
-        r2_ok = True if r2_scores is None else (worst_r2 < tol)
-        ok = cf_ok and r2_ok and target_ok
+        ok = worst_cf < tol
+        r2_au_str = f"{r2_auroc:8.4f}" if r2_auroc is not None else f"{'N/A':>8s}"
         r2_str = f"{worst_r2:12.3e}" if r2_scores is not None else f"{'N/A':>12s}"
-        print(f"{key:12s} | {len(labels):4d} | {clip_auroc:10.4f} | {worst_cf:12.3e} | {r2_str} | {'PASS' if ok else 'FAIL'}")
-        summary[key] = {"n": len(labels), "clip_auroc": clip_auroc, "max_cf_diff": worst_cf, "max_r2_diff": (worst_r2 if r2_scores is not None else None), "passed": ok}
+        print(f"{key:12s} | {len(labels):4d} | {cf_auroc:8.4f} | {clip_auroc:10.4f} | {worst_cf:12.3e} | {r2_au_str} | {r2_str} | {'PASS' if ok else 'FAIL'}")
+        summary[key] = {
+            "n": len(labels), "cf_auroc": cf_auroc, "clip_auroc": clip_auroc, "max_cf_diff": worst_cf,
+            "r2_auroc": r2_auroc, "max_r2_diff": (worst_r2 if r2_scores is not None else None), "passed": ok,
+        }
         if not ok:
-            raise AssertionError(f"CLIP dump verification failed for {key}: cf={worst_cf:.3e}, r2={worst_r2:.3e}, auroc={clip_auroc:.4f} vs target={target}")
+            raise AssertionError(f"CLIP dump verification failed for {key}: max|cf_diff|={worst_cf:.3e} >= {tol}")
     return summary

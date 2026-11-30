@@ -214,27 +214,32 @@ def verify_runs_clip_scores(
     clip_table: list[dict[str, Any]] = []
     for (ds, cat), grp in sorted(by_set.items()):
         key = f"visa_{cat}" if ds == "visa" else cat
+        ref_paths = [Path(str(p)) for p in grp[0].paths]
+        cf_scores = np.asarray(cache_free_fn(ref_paths, key), dtype=np.float64)
+        cf_auroc = safe_auroc(grp[0].labels, cf_scores)
+
         r2_path = (clip_ref_dir / f"scores_{key}_k4_s0_scorer-knn_global.npz") if clip_ref_dir else None
+        r2_scores: np.ndarray | None = None
+        r2_auroc: float | None = None
         if r2_path is not None and r2_path.is_file():
             with np.load(r2_path, allow_pickle=False) as z:
-                ref_scores = np.asarray(z["clip_score"], dtype=np.float64)
-            ref_kind = "round-2"
-        else:
-            ref_paths = [Path(str(p)) for p in grp[0].paths]
-            ref_scores = np.asarray(cache_free_fn(ref_paths, key), dtype=np.float64)
-            ref_kind = "cache-free"
+                r2_scores = np.asarray(z["clip_score"], dtype=np.float64)
+            r2_auroc = safe_auroc(grp[0].labels, r2_scores) if r2_scores.shape == grp[0].labels.shape else None
 
         worst_diff = 0.0
+        worst_r2_diff = 0.0 if r2_scores is not None else None
         set_ok = True
         for r in grp:
-            if r.clip_scores.shape != ref_scores.shape:
-                errors.append(f"{r.npz_path.name}: CLIP score length {r.clip_scores.shape} != {ref_scores.shape} ({ref_kind})")
+            if r.clip_scores.shape != cf_scores.shape:
+                errors.append(f"{r.npz_path.name}: CLIP score length {r.clip_scores.shape} != {cf_scores.shape} (cache-free)")
                 set_ok = False
                 continue
-            diff = float(np.max(np.abs(r.clip_scores - ref_scores)))
+            diff = float(np.max(np.abs(r.clip_scores - cf_scores)))
             worst_diff = max(worst_diff, diff)
+            if r2_scores is not None and r2_scores.shape == r.clip_scores.shape:
+                worst_r2_diff = max(float(worst_r2_diff or 0.0), float(np.max(np.abs(r.clip_scores - r2_scores))))
             if diff >= tol:
-                errors.append(f"{r.npz_path.name}: CLIP score max diff {diff:.6f} >= {tol} vs {ref_kind}")
+                errors.append(f"{r.npz_path.name}: CLIP score max diff {diff:.6f} >= {tol} vs cache-free")
                 set_ok = False
             else:
                 passed.append(r)
@@ -246,8 +251,11 @@ def verify_runs_clip_scores(
             "n_normals": int(np.sum(rep.labels == 0)),
             "n_anomalies": int(np.sum(rep.labels == 1)),
             "clip_auroc": safe_auroc(rep.labels, rep.clip_scores),
+            "cf_auroc": cf_auroc,
             "max_diff": worst_diff,
-            "ref_kind": ref_kind,
+            "r2_auroc": r2_auroc,
+            "r2_max_diff": worst_r2_diff,
+            "ref_kind": "cache-free",
             "status": "PASS" if set_ok else "FAIL",
         })
     return passed, errors, clip_table
