@@ -32,3 +32,25 @@ v3/config/datasets.yaml — Proxy evaluation dataset roots and keys config — d
 v3/eval/proxy_datasets.py — Proxy dataset loaders matching step5 DatasetSample format — ProxyDatasetSplit, sample_references_and_calibration, load_visa_board, load_loco_dataset, load_autovi_dataset, load_pcb_type_dataset
 v3/eval/proxy_manifest.py — CLI driver building proxy dataset manifest JSONs outside repo — main, load_split_by_key, build_manifest_dict
 v3/tests/test_proxy_datasets.py — Synthetic tmp_path unit tests for proxy loaders and manifest CLI — test functions
+v3/eval/proxy_dump.py — Proxy score dumper (.npz + .json sidecar) and --repro MVTec gate — dump_proxy_scores, run_repro_gate, main
+v3/tests/test_proxy_dump.py — Synthetic stub tests for proxy_dump and --repro gate — test functions
+v3/eval/proxy_analysis.py — Pure numpy/sklearn proxy evaluation analysis library and H1/H2/H3/H5/H6 CLI — conformal_tau, percentile_tau, realised_frr, ece, bootstrap_ci, paired_bootstrap_diff, review_band, load_scores, main
+v3/tests/test_proxy_analysis.py — Synthetic unit tests for proxy_analysis metrics and CLI — test functions
+v3/eval/proxy_dump_adaptive.py — Adaptive proxy score dumper implementing Section 0.2 contract — ProxyScoreBundle, compute_base_arrays, dump_adaptive_scores, main
+v3/tests/test_proxy_dump_adaptive.py — Stub scorer tests verifying flags-OFF identity and adaptive arrays — test functions
+v3/eval/typed_crops.py — Zero-shot CLIP classification on typed defect crops with 10% margin (H7) — crop_box_with_margin, extract_crop, score_samples_zero_shot, evaluate_split, main
+v3/tests/test_typed_crops.py — Synthetic PIL + stub scorer tests for typed_crops — test functions
+v3/eval/proxy_select.py — Offline 16-variant analysis, LOO selection, baseline gate, and fixed H2/H3 — check_baseline_gate, evaluate_all_variants, leave_one_board_out, main
+v3/tests/test_proxy_select.py — Synthetic unit tests for proxy_select gate, LOO, H2, and H3 — test functions
+v3/station/__init__.py — Electronics-assembly station runner package — StationRunner, load_recipe
+v3/station/run.py — Station runner CLI (watch/once, review-apply, recalibrate, prepare-demo) — StationRunner, fit_conformal_tau, main
+v3/station/recipes/electronics_demo.yaml — Demo station recipe for VisA pcb1 — recipe config
+v3/tests/test_station.py — Synthetic CPU tests for station runner, review loop, and recalibration — test functions
+v3/config/vocabulary/pcb_defects.yaml — Open-vocabulary defect phrases for 6 PCB defect classes (H7) — normal and defect templates
+v3/docs/PROTOCOL_STRONG_V1.md — Addendum S0 multi-layer scoring and pose-aware rotation protocol — pre-registered rules and candidate sets
+v3/config/pose_classes.yaml — Pose classification mapping objects to free-pose vs fixed-pose — pose category mapping and justifications
+v3/core/dino_multilayer.py — Multi-layer DINOv2 feature extractor and pose rotation generator — MultiLayerDINOExtractor, generate_rotated_views, load_pose_classes, is_free_pose
+v3/eval/ml_dump.py — Multi-layer scoring, normalization, evaluation CLI, and gate check — run_ml_eval_for_dataset, main
+v3/eval/ml_clip_gate.py — Verified CLIP loader via features.py + Phase2Scorer and CLIP-only AUROC gate — build_verified_clip_scorer, run_clip_gate
+v3/tests/test_dino_multilayer.py — Unit tests for multi-layer extractor, cache keys, pose classification, and rotation views — test functions
+v3/tests/test_ml_dump.py — Unit tests for LOO leakage guard, multi-layer evaluation pipeline, gate check, and schema — test functions

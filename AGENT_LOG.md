@@ -367,3 +367,90 @@
   - 9.10 (No dataset assumptions): OK
 - **Open questions / assumptions**:
   - Unverified on real disk without running: exact JSON filename/OBB field layout under `D:\data\pcb_defect_v2\reannotated` and whether VisA `1cls.csv` has exact folder counts matching `VISA_EXPECTED_COUNTS`.
+
+## T8–T11 — Parallel Orchestration (Lanes A–E + Reviewer R)
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 0b8ebbd
+- **Files read**:
+  - `v3/docs/PROTOCOL_PROXY_V1.md`
+  - `v3/eval/proxy_datasets.py`, `v3/eval/proxy_dump.py`, `v3/eval/proxy_analysis.py`, `v3/eval/proxy_dump_adaptive.py`, `v3/eval/typed_crops.py`
+  - `MANIFEST.md`, `AGENT_LOG.md`
+- **Plan**:
+  - Spawn Lanes A–E in parallel against Frozen Contract 0.1–0.4, verify ownership and <300 line limits, run independent read-only Reviewer R, and update `MANIFEST.md` and `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/eval/proxy_dump.py` — 299 lines
+  - `v3/tests/test_proxy_dump.py` — 185 lines
+  - `v3/eval/proxy_analysis.py` — 286 lines
+  - `v3/tests/test_proxy_analysis.py` — 157 lines
+  - `v3/eval/proxy_dump_adaptive.py` — 297 lines
+  - `v3/tests/test_proxy_dump_adaptive.py` — 188 lines
+  - `v3/eval/typed_crops.py` — 299 lines
+  - `v3/tests/test_typed_crops.py` — 209 lines
+- **Files modified**:
+  - `v3/eval/proxy_datasets.py` — 289 -> 295 lines
+  - `v3/tests/test_proxy_datasets.py` — 169 -> 232 lines
+  - `MANIFEST.md` — 34 -> 42 lines
+  - `AGENT_LOG.md` — 369 -> 401 lines
+- **Invariants 9.1–9.10**:
+  - 9.1–9.10: OK (no edits to `default.yaml`, `frozen_settings.*`, or `v3/docs/results/`; all files <300 lines; no hard-coded result numbers outside tests).
+- **Open questions / assumptions**:
+  - Reviewer R flagged: (1) `paths_sha256` scalar vs `(N,)` mismatch between `proxy_dump.py:182` and `proxy_dump_adaptive.py:101`; (2) `proxy_dump.py:51-88` duplicates `load_dataset`/`to_step5_samples`; (3) `proxy_dump_adaptive.py:229` hashes `adaptive.yaml` for `protocol_sha256` and lacks live `ProxyScorer` wiring; (4) `proxy_datasets.py:199` uses `cal_seed=seed+42` instead of fixed `42`; (5) `proxy_analysis.py` CLI omits LOO calibrator/ECE/recall; (6) stale `calib_fused` when `per_prompt_scoring=True` & `adaptive_fusion=False`.
+
+## ROUND 2 — Protocol Amendment A1 + Lanes L1–L3 + Reviewer R
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 9f98b26
+- **Files read**:
+  - `v3/docs/PROTOCOL_PROXY_V1.md`, `v3/eval/proxy_dump.py`, `v3/eval/proxy_select.py`, `v3/station/run.py`
+- **Plan**:
+  - Append Amendment A1 to `v3/docs/PROTOCOL_PROXY_V1.md`.
+  - Run Lanes L1 (top-64 dump + `--scorer`), L2 (`proxy_select.py` offline 16-variant analysis), L3 (`v3/station` runner + demo recipe) in parallel.
+  - Run fresh read-only Reviewer R, fix `.npz` filename mismatch in `proxy_select.py` and `Image.open` handle leak in `station/run.py`, and update `MANIFEST.md` and `AGENT_LOG.md`.
+- **Files created**:
+  - `v3/eval/proxy_select.py` — 299 lines
+  - `v3/tests/test_proxy_select.py` — 177 lines
+  - `v3/station/__init__.py` — 23 lines
+  - `v3/station/run.py` — 297 lines
+  - `v3/station/recipes/electronics_demo.yaml` — 9 lines
+  - `v3/tests/test_station.py` — 188 lines
+- **Files modified**:
+  - `v3/docs/PROTOCOL_PROXY_V1.md` — appended Amendment A1
+  - `v3/eval/proxy_dump.py` — 275 -> 296 lines
+  - `v3/tests/test_proxy_dump.py` — 185 -> 235 lines
+  - `MANIFEST.md` — 42 -> 48 lines
+  - `AGENT_LOG.md` — 401 -> 427 lines
+- **Invariants 9.1–9.10**:
+  - 9.1–9.10: OK (all files <300 lines; `default.yaml`, `frozen_settings.*`, `v3/docs/results/` untouched).
+- **Open questions / assumptions**:
+  - Ready for human execution: combined pytest, L1 gate on `pcb1 k4 s0`, L1 sweep, L2 offline analysis, and L3 station demo.
+
+## ROUND 2B — Protocol Amendment A2 + Station Recipe Wiring + PCB Vocabulary
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 9f98b26
+- **Files created**:
+  - `v3/config/vocabulary/pcb_defects.yaml` — 33 lines
+- **Files modified**:
+  - `v3/docs/PROTOCOL_PROXY_V1.md` — appended Amendment A2
+  - `v3/station/run.py` — 299 -> 299 lines (wired `normaliser: calib` vs `ref4`)
+  - `v3/station/recipes/electronics_demo.yaml` — updated to `0.003 | knn_global | calib`
+  - `MANIFEST.md` — 48 -> 49 lines
+  - `AGENT_LOG.md` — 427 -> 441 lines
+- **Invariants 9.1–9.10**: OK.
+
+## ADDENDUM S0 — Training-Free Multi-Layer Scoring & Pose-Aware Rotation Upgrade
+- **Branch**: feat/adaptive-prompt-uncertainty | **HEAD**: 9f98b26
+- **Files read**:
+  - `v3/core/bank.py`, `v3/core/defect/knn.py`, `v3/eval/proxy_dump.py`, `v3/eval/proxy_datasets.py`, `dinov2/models/vision_transformer.py`
+- **Plan**:
+  - Pre-register protocol in `v3/docs/PROTOCOL_STRONG_V1.md` with candidate block sets ({24}, {20,24}, {16,20,24}, {12,16,20,24}), rotation rules, LOO leakage guard, and decision criteria.
+  - Create `v3/config/pose_classes.yaml` classifying all categories into free-pose vs fixed-pose.
+  - Implement `v3/core/dino_multilayer.py` with `MultiLayerDINOExtractor`, cache keys including layers, and rotation view generators.
+  - Implement `v3/eval/ml_dump.py` scoring multi-layer features with unchanged `GlobalKNNScorer`, robust per-layer normalization, LOO leakage guard, and baseline equivalence gate.
+  - Implement unit test suites `v3/tests/test_dino_multilayer.py` and `v3/tests/test_ml_dump.py`.
+- **Files created**:
+  - `v3/docs/PROTOCOL_STRONG_V1.md` — 56 lines
+  - `v3/config/pose_classes.yaml` — 45 lines
+  - `v3/core/dino_multilayer.py` — 225 lines
+  - `v3/eval/ml_dump.py` — 238 lines
+  - `v3/tests/test_dino_multilayer.py` — 94 lines
+  - `v3/tests/test_ml_dump.py` — 189 lines
+- **Files modified**:
+  - `MANIFEST.md` — 49 -> 55 lines
+  - `AGENT_LOG.md` — appended Addendum S0 record
+- **Invariants 9.1–9.10**: OK (all files <300 lines; existing core scorer/normaliser unchanged; no edits to frozen_settings or default.yaml).

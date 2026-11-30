@@ -9,11 +9,17 @@ from pathlib import Path
 import pytest
 
 from v3.eval.proxy_datasets import (
+    KEYS,
+    VISA_EXPECTED_COUNTS,
+    ProxySplit,
+    Sample,
     load_autovi_dataset,
+    load_dataset,
     load_loco_dataset,
     load_pcb_type_dataset,
     load_visa_board,
     sample_references_and_calibration,
+    to_step5_samples,
 )
 from v3.eval.proxy_manifest import main as manifest_main
 from v3.eval.splits import DatasetSample
@@ -167,3 +173,60 @@ def test_manifest_cli_writes_json_and_dry_run_writes_nothing(tmp_path: Path) -> 
     assert mdata["counts"]["references"] == 2
     assert mdata["counts"]["calibration_normals"] == 1
     assert len(mdata["protocol_sha256"]) == 64
+
+
+def test_load_dataset_contract_and_to_step5_samples(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify 0.1 contract: KEYS, load_dataset(autovi_ew/loco_sc/visa_pcb1), and to_step5_samples."""
+    assert KEYS == ("visa_pcb1", "visa_pcb2", "visa_pcb3", "visa_pcb4", "loco_sc", "autovi_ew")
+    ew_root = tmp_path / "engine_wiring"
+    for i in range(4):
+        _touch_bytes(ew_root / "train" / "good" / f"t{i}.png", f"ew_{i}".encode())
+    _touch_bytes(ew_root / "train" / "good" / "dup.png", b"dup_bytes")
+    _touch_bytes(ew_root / "test" / "good" / "dup_t.png", b"dup_bytes")
+    _touch_bytes(ew_root / "test" / "good" / "ok.png", b"ew_ok")
+    _touch_bytes(ew_root / "test" / "fastening" / "bad.png", b"ew_bad")
+
+    sp1 = load_dataset("autovi_ew", str(tmp_path), k=2, seed=0)
+    sp2 = load_dataset("autovi_ew", str(tmp_path), k=2, seed=0)
+    assert isinstance(sp1, ProxySplit) and sp1 == sp2
+    assert sp1.key == "autovi_ew" and sp1.k == 2 and sp1.seed == 0
+    assert len(sp1.refs) == 2 and len(sp1.calib_normals) == 1
+    assert set(sp1.refs).isdisjoint(set(sp1.calib_normals))
+    assert len(sp1.excluded) == 1 and sp1.excluded[0].endswith("test/good/dup_t.png")
+    assert all(isinstance(s, Sample) for s in sp1.test)
+    assert {(s.label, s.dtype) for s in sp1.test} == {(0, "good"), (1, "fastening")}
+
+    loco_nested = tmp_path / "splicing_connectors" / "splicing_connectors"
+    for i in range(4):
+        _touch_bytes(loco_nested / "train" / "good" / f"g{i}.png", f"l_{i}".encode())
+    _touch_bytes(loco_nested / "test" / "good" / "tg.png", b"ltg")
+    _touch_bytes(loco_nested / "test" / "logical_anomalies" / "la.png", b"lla")
+    loco_sp = load_dataset("loco_sc", str(tmp_path), k=2, seed=3)
+    assert len(loco_sp.refs) == 2 and len(loco_sp.test) == 2
+
+    visa_root = tmp_path / "VisA_20220922"
+    rows = [
+        ("pcb1", "train", "normal", "pcb1/Data/Images/Normal/0.JPG", ""),
+        ("pcb1", "train", "normal", "pcb1/Data/Images/Normal/1.JPG", ""),
+        ("pcb1", "test", "normal", "pcb1/Data/Images/Normal/2.JPG", ""),
+        ("pcb1", "test", "anomaly", "pcb1/Data/Images/Anomaly/0.JPG", ""),
+    ]
+    for _, _, _, im_rel, _ in rows:
+        _touch_bytes(visa_root / im_rel, im_rel.encode())
+    csv_path = visa_root / "split_csv" / "1cls.csv"
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["object", "split", "label", "image", "mask"])
+        w.writerows(rows)
+    monkeypatch.setitem(VISA_EXPECTED_COUNTS, "pcb1", (3, 1))
+    visa_sp = load_dataset("visa_pcb1", str(tmp_path), k=1, seed=0)
+    assert len(visa_sp.refs) == 1 and len(visa_sp.test) == 2
+
+    with pytest.raises(ValueError, match="Unknown dataset key"):
+        load_dataset("unknown_key", str(tmp_path), k=1, seed=0)
+
+    step5 = to_step5_samples(sp1.test + [Sample(path=str(ew_root / "test" / "good" / "x.png"), label=0, dtype="")])
+    assert len(step5) == 3
+    assert all(isinstance(d, DatasetSample) and isinstance(d.image_path, Path) for d in step5)
+    assert step5[-1].defect_type == "good"

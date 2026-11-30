@@ -1,0 +1,32 @@
+# Domain vocabulary for PCB-Defect typed crop recognition (H7)
+normal:
+  - "a close-up photo of a normal {object}"
+  - "a close-up photo of a defect-free {object}"
+  - "a cropped photo of an undamaged {object}"
+  - "a cropped photo of a clean {object}"
+
+defects:
+  missing_pad:
+    - "a close-up photo of a {object} with a missing pad"
+    - "a cropped photo of a {object} missing solder pad"
+    - "a close-up photo of an absent copper pad on a {object}"
+  mouse_bite:
+    - "a close-up photo of a {object} with a mouse bite"
+    - "a cropped photo of a {object} with a notched copper trace edge"
+    - "a close-up photo of a jagged bite defect on a {object}"
+  open_circuit:
+    - "a close-up photo of a {object} with an open circuit"
+    - "a cropped photo of a {object} with a broken copper trace"
+    - "a close-up photo of a disconnected trace on a {object}"
+  short:
+    - "a close-up photo of a {object} with a short circuit"
+    - "a cropped photo of a {object} with a solder bridge between traces"
+    - "a close-up photo of bridged copper traces on a {object}"
+  spur:
+    - "a close-up photo of a {object} with a copper spur"
+    - "a cropped photo of a {object} with a protruding trace spike"
+    - "a close-up photo of an unwanted copper protrusion on a {object}"
+  spurious_copper:
+    - "a close-up photo of a {object} with spurious copper"
+    - "a cropped photo of a {object} with stray copper residue"
+    - "a close-up photo of an isolated copper island on a {object}"
