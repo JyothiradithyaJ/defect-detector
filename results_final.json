@@ -194,102 +194,6 @@
         "json": "D:\\defect_cache\\proxy_ml\\scores_transistor_k4_s2_layers-24_rot-off.json"
       },
       {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.json"
-      },
-      {
-        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.npz",
-        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.json"
-      },
-      {
         "npz": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s0_layers-20_24_rot-off.npz",
         "json": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s0_layers-20_24_rot-off.json"
       },
@@ -314,239 +218,275 @@
         "json": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s2_layers-24_rot-off.json"
       }
     ],
-    "excluded_invalid": [],
-    "errors": [],
-    "passed": true
+    "excluded_invalid": [
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz",
+      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.npz"
+    ],
+    "errors": [
+      "scores_carpet_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_carpet_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_carpet_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_carpet_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_carpet_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_carpet_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_carpet_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_hazelnut_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_hazelnut_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_hazelnut_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_hazelnut_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_hazelnut_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_hazelnut_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_metal_nut_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_metal_nut_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_metal_nut_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_metal_nut_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_metal_nut_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_metal_nut_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_transistor_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_transistor_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_wood_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
+      "scores_wood_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
+      "scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb1_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb1_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb1_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb2_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb3_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
+      "scores_visa_pcb4_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free"
+    ],
+    "clip_table": [
+      {
+        "set": "autovi_ew",
+        "n": 547,
+        "n_normals": 225,
+        "n_anomalies": 322,
+        "clip_auroc": 0.5656728778467909,
+        "cf_auroc": 0.5656728778467909,
+        "max_diff": 3.725290319278596e-10,
+        "r2_auroc": 0.4515113871635611,
+        "r2_max_diff": 0.012299962621182204,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "carpet",
+        "n": 117,
+        "n_normals": 28,
+        "n_anomalies": 89,
+        "clip_auroc": 0.981139646869984,
+        "cf_auroc": 0.981139646869984,
+        "max_diff": 1.862645149230957e-09,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "hazelnut",
+        "n": 110,
+        "n_normals": 40,
+        "n_anomalies": 70,
+        "clip_auroc": 0.8335714285714285,
+        "cf_auroc": 0.8335714285714285,
+        "max_diff": 1.862645149230957e-09,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "loco_sc",
+        "n": 312,
+        "n_normals": 119,
+        "n_anomalies": 193,
+        "clip_auroc": 0.5350285191796926,
+        "cf_auroc": 0.5350285191796926,
+        "max_diff": 9.313225746154785e-10,
+        "r2_auroc": 0.5675534462489659,
+        "r2_max_diff": 0.006769989477470517,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "metal_nut",
+        "n": 115,
+        "n_normals": 22,
+        "n_anomalies": 93,
+        "clip_auroc": 0.7013685239491692,
+        "cf_auroc": 0.7013685239491692,
+        "max_diff": 9.313225746154785e-10,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "screw",
+        "n": 160,
+        "n_normals": 41,
+        "n_anomalies": 119,
+        "clip_auroc": 0.8917811026849765,
+        "cf_auroc": 0.8917811026849765,
+        "max_diff": 7.450580603862722e-10,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "transistor",
+        "n": 100,
+        "n_normals": 60,
+        "n_anomalies": 40,
+        "clip_auroc": 0.7479166666666667,
+        "cf_auroc": 0.7479166666666667,
+        "max_diff": 1.7695128903816304e-09,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      },
+      {
+        "set": "pcb1",
+        "n": 200,
+        "n_normals": 100,
+        "n_anomalies": 100,
+        "clip_auroc": 0.6733000000000001,
+        "cf_auroc": 0.7793,
+        "max_diff": 0.015301238093525172,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "FAIL"
+      },
+      {
+        "set": "pcb2",
+        "n": 200,
+        "n_normals": 100,
+        "n_anomalies": 100,
+        "clip_auroc": 0.6992,
+        "cf_auroc": 0.7303,
+        "max_diff": 0.020166374277323484,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "FAIL"
+      },
+      {
+        "set": "pcb3",
+        "n": 201,
+        "n_normals": 101,
+        "n_anomalies": 100,
+        "clip_auroc": 0.613960396039604,
+        "cf_auroc": 0.6893069306930694,
+        "max_diff": 0.017828107858076692,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "FAIL"
+      },
+      {
+        "set": "pcb4",
+        "n": 201,
+        "n_normals": 101,
+        "n_anomalies": 100,
+        "clip_auroc": 0.8235643564356436,
+        "cf_auroc": 0.9158415841584159,
+        "max_diff": 0.020467005809769033,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "FAIL"
+      },
+      {
+        "set": "wood",
+        "n": 79,
+        "n_normals": 19,
+        "n_anomalies": 60,
+        "clip_auroc": 0.9868421052631579,
+        "cf_auroc": 0.9868421052631579,
+        "max_diff": 1.7695128903816304e-09,
+        "r2_auroc": null,
+        "r2_max_diff": null,
+        "ref_kind": "cache-free",
+        "status": "PASS"
+      }
+    ],
+    "passed": false
   },
   "visa": {
     "boards": {
-      "pcb1": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "per_seed": [
-          {
-            "seed": 0,
-            "a_dino": 0.8222,
-            "a_clip": 0.6733000000000001,
-            "a_fused": 0.8489,
-            "b_dino": 0.9135,
-            "b_clip": 0.6733000000000001,
-            "b_fused": 0.9281
-          },
-          {
-            "seed": 1,
-            "a_dino": 0.7732000000000001,
-            "a_clip": 0.6733000000000001,
-            "a_fused": 0.7777000000000001,
-            "b_dino": 0.8955,
-            "b_clip": 0.6733000000000001,
-            "b_fused": 0.8852000000000001
-          },
-          {
-            "seed": 2,
-            "a_dino": 0.8487,
-            "a_clip": 0.6733000000000001,
-            "a_fused": 0.8713,
-            "b_dino": 0.9168000000000001,
-            "b_clip": 0.6733000000000001,
-            "b_fused": 0.9312
-          }
-        ],
-        "mean_a": {
-          "dino": 0.8147000000000001,
-          "clip": 0.6733000000000001,
-          "fused": 0.8326333333333333
-        },
-        "mean_b": {
-          "dino": 0.9086,
-          "clip": 0.6733000000000001,
-          "fused": 0.9148333333333335
-        },
-        "dino_delta": {
-          "delta": 0.09389999999999987,
-          "ci_low": 0.0688749377625172,
-          "ci_high": 0.12167467922113583
-        },
-        "fused_delta": {
-          "delta": 0.08220000000000016,
-          "ci_low": 0.05874167990318807,
-          "ci_high": 0.10936767126148689
-        }
-      },
-      "pcb2": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "per_seed": [
-          {
-            "seed": 0,
-            "a_dino": 0.82795,
-            "a_clip": 0.6992,
-            "a_fused": 0.8355,
-            "b_dino": 0.8966000000000001,
-            "b_clip": 0.6992,
-            "b_fused": 0.8994
-          },
-          {
-            "seed": 1,
-            "a_dino": 0.78275,
-            "a_clip": 0.6992,
-            "a_fused": 0.7958000000000001,
-            "b_dino": 0.8736999999999999,
-            "b_clip": 0.6992,
-            "b_fused": 0.881
-          },
-          {
-            "seed": 2,
-            "a_dino": 0.80255,
-            "a_clip": 0.6992,
-            "a_fused": 0.815,
-            "b_dino": 0.8917,
-            "b_clip": 0.6992,
-            "b_fused": 0.8942
-          }
-        ],
-        "mean_a": {
-          "dino": 0.8044166666666667,
-          "clip": 0.6991999999999999,
-          "fused": 0.8154333333333333
-        },
-        "mean_b": {
-          "dino": 0.8873333333333333,
-          "clip": 0.6991999999999999,
-          "fused": 0.8915333333333333
-        },
-        "dino_delta": {
-          "delta": 0.08291666666666664,
-          "ci_low": 0.056674140865366936,
-          "ci_high": 0.11071179950075205
-        },
-        "fused_delta": {
-          "delta": 0.07609999999999995,
-          "ci_low": 0.0504352348383942,
-          "ci_high": 0.10408388888888896
-        }
-      },
-      "pcb3": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "per_seed": [
-          {
-            "seed": 0,
-            "a_dino": 0.8222277227722772,
-            "a_clip": 0.613960396039604,
-            "a_fused": 0.832970297029703,
-            "b_dino": 0.9346534653465347,
-            "b_clip": 0.613960396039604,
-            "b_fused": 0.9380198019801981
-          },
-          {
-            "seed": 1,
-            "a_dino": 0.8194554455445544,
-            "a_clip": 0.613960396039604,
-            "a_fused": 0.8387128712871287,
-            "b_dino": 0.9288118811881189,
-            "b_clip": 0.613960396039604,
-            "b_fused": 0.9385148514851485
-          },
-          {
-            "seed": 2,
-            "a_dino": 0.815049504950495,
-            "a_clip": 0.613960396039604,
-            "a_fused": 0.8256435643564356,
-            "b_dino": 0.9162376237623763,
-            "b_clip": 0.613960396039604,
-            "b_fused": 0.9261386138613862
-          }
-        ],
-        "mean_a": {
-          "dino": 0.8189108910891089,
-          "clip": 0.613960396039604,
-          "fused": 0.8324422442244225
-        },
-        "mean_b": {
-          "dino": 0.9265676567656765,
-          "clip": 0.613960396039604,
-          "fused": 0.9342244224422442
-        },
-        "dino_delta": {
-          "delta": 0.10765676567656768,
-          "ci_low": 0.07727020466345184,
-          "ci_high": 0.139994513537448
-        },
-        "fused_delta": {
-          "delta": 0.10178217821782176,
-          "ci_low": 0.07099574913243531,
-          "ci_high": 0.1341942258005875
-        }
-      },
-      "pcb4": {
-        "seeds": [
-          0,
-          1,
-          2
-        ],
-        "per_seed": [
-          {
-            "seed": 0,
-            "a_dino": 0.8451485148514851,
-            "a_clip": 0.8235643564356436,
-            "a_fused": 0.8973267326732673,
-            "b_dino": 0.9668316831683168,
-            "b_clip": 0.8235643564356436,
-            "b_fused": 0.9732673267326732
-          },
-          {
-            "seed": 1,
-            "a_dino": 0.8287128712871287,
-            "a_clip": 0.8235643564356436,
-            "a_fused": 0.8843564356435644,
-            "b_dino": 0.9608910891089109,
-            "b_clip": 0.8235643564356436,
-            "b_fused": 0.9689108910891089
-          },
-          {
-            "seed": 2,
-            "a_dino": 0.8212871287128712,
-            "a_clip": 0.8235643564356436,
-            "a_fused": 0.8675247524752474,
-            "b_dino": 0.960990099009901,
-            "b_clip": 0.8235643564356436,
-            "b_fused": 0.9662376237623762
-          }
-        ],
-        "mean_a": {
-          "dino": 0.8317161716171616,
-          "clip": 0.8235643564356435,
-          "fused": 0.8830693069306931
-        },
-        "mean_b": {
-          "dino": 0.9629042904290429,
-          "clip": 0.8235643564356435,
-          "fused": 0.9694719471947195
-        },
-        "dino_delta": {
-          "delta": 0.1311881188118813,
-          "ci_low": 0.0964441657533133,
-          "ci_high": 0.1678907408978988
-        },
-        "fused_delta": {
-          "delta": 0.08640264026402644,
-          "ci_low": 0.058846839706756526,
-          "ci_high": 0.11817863409692571
-        }
-      }
+      "pcb1": null,
+      "pcb2": null,
+      "pcb3": null,
+      "pcb4": null
     },
-    "m1_pass": true,
-    "m1_hits": 4
+    "m1_pass": false,
+    "m1_hits": 0
   },
   "mvtec_dev": {
     "categories": {
@@ -1082,403 +1022,142 @@
     }
   },
   "decision": {
-    "per_board": {
-      "pcb1": {
-        "rows": [
-          {
-            "alpha": 0.01,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 3.265636920928955,
-              "frr": 0.02,
-              "recall": 0.47,
-              "error": 0.275
-            },
-            "percentile": {
-              "threshold": 2.8940698218345635,
-              "frr": 0.04,
-              "recall": 0.63,
-              "error": 0.205
-            }
-          },
-          {
-            "alpha": 0.02,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.8132851123809814,
-              "frr": 0.07,
-              "recall": 0.69,
-              "error": 0.19
-            },
-            "percentile": {
-              "threshold": 2.8009000158309934,
-              "frr": 0.08,
-              "recall": 0.7,
-              "error": 0.19
-            }
-          },
-          {
-            "alpha": 0.05,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.593660593032837,
-              "frr": 0.12,
-              "recall": 0.81,
-              "error": 0.155
-            },
-            "percentile": {
-              "threshold": 2.586383175849914,
-              "frr": 0.12,
-              "recall": 0.81,
-              "error": 0.155
-            }
-          },
-          {
-            "alpha": 0.1,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.4048991203308105,
-              "frr": 0.19,
-              "recall": 0.86,
-              "error": 0.165
-            },
-            "percentile": {
-              "threshold": 2.401471471786499,
-              "frr": 0.2,
-              "recall": 0.86,
-              "error": 0.17
-            }
-          }
-        ],
-        "realised_minus_nominal": {
-          "0.01": 0.01,
-          "0.02": 0.05,
-          "0.05": 0.06999999999999999,
-          "0.1": 0.09
-        }
-      },
-      "pcb2": {
-        "rows": [
-          {
-            "alpha": 0.01,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 5.503341197967529,
-              "frr": 0.02,
-              "recall": 0.21,
-              "error": 0.405
-            },
-            "percentile": {
-              "threshold": 4.150383188724507,
-              "frr": 0.02,
-              "recall": 0.38,
-              "error": 0.32
-            }
-          },
-          {
-            "alpha": 0.02,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 3.900235652923584,
-              "frr": 0.02,
-              "recall": 0.39,
-              "error": 0.315
-            },
-            "percentile": {
-              "threshold": 3.6012160921096807,
-              "frr": 0.02,
-              "recall": 0.44,
-              "error": 0.29
-            }
-          },
-          {
-            "alpha": 0.05,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.653148651123047,
-              "frr": 0.08,
-              "recall": 0.62,
-              "error": 0.23
-            },
-            "percentile": {
-              "threshold": 2.6006129145622223,
-              "frr": 0.08,
-              "recall": 0.63,
-              "error": 0.225
-            }
-          },
-          {
-            "alpha": 0.1,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 1.8276678323745728,
-              "frr": 0.11,
-              "recall": 0.75,
-              "error": 0.18
-            },
-            "percentile": {
-              "threshold": 1.752478110790253,
-              "frr": 0.11,
-              "recall": 0.75,
-              "error": 0.18
-            }
-          }
-        ],
-        "realised_minus_nominal": {
-          "0.01": 0.01,
-          "0.02": 0.0,
-          "0.05": 0.03,
-          "0.1": 0.009999999999999995
-        }
-      },
-      "pcb3": {
-        "rows": [
-          {
-            "alpha": 0.01,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.447803258895874,
-              "frr": 0.009900990099009901,
-              "recall": 0.43,
-              "error": 0.2885572139303483
-            },
-            "percentile": {
-              "threshold": 2.344532177448272,
-              "frr": 0.009900990099009901,
-              "recall": 0.43,
-              "error": 0.2885572139303483
-            }
-          },
-          {
-            "alpha": 0.02,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.095691442489624,
-              "frr": 0.009900990099009901,
-              "recall": 0.49,
-              "error": 0.25870646766169153
-            },
-            "percentile": {
-              "threshold": 2.0464795684814443,
-              "frr": 0.009900990099009901,
-              "recall": 0.5,
-              "error": 0.2537313432835821
-            }
-          },
-          {
-            "alpha": 0.05,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 1.477436900138855,
-              "frr": 0.0297029702970297,
-              "recall": 0.67,
-              "error": 0.1791044776119403
-            },
-            "percentile": {
-              "threshold": 1.4634357094764698,
-              "frr": 0.0297029702970297,
-              "recall": 0.67,
-              "error": 0.1791044776119403
-            }
-          },
-          {
-            "alpha": 0.1,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 1.186815857887268,
-              "frr": 0.07920792079207921,
-              "recall": 0.75,
-              "error": 0.16417910447761194
-            },
-            "percentile": {
-              "threshold": 1.1747988104820255,
-              "frr": 0.07920792079207921,
-              "recall": 0.76,
-              "error": 0.15920398009950248
-            }
-          }
-        ],
-        "realised_minus_nominal": {
-          "0.01": -9.90099009900991e-05,
-          "0.02": -0.0100990099009901,
-          "0.05": -0.0202970297029703,
-          "0.1": -0.020792079207920797
-        }
-      },
-      "pcb4": {
-        "rows": [
-          {
-            "alpha": 0.01,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 3.6577460765838623,
-              "frr": 0.019801980198019802,
-              "recall": 0.66,
-              "error": 0.1791044776119403
-            },
-            "percentile": {
-              "threshold": 3.3075905537605275,
-              "frr": 0.0297029702970297,
-              "recall": 0.7,
-              "error": 0.16417910447761194
-            }
-          },
-          {
-            "alpha": 0.02,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.9100818634033203,
-              "frr": 0.0297029702970297,
-              "recall": 0.79,
-              "error": 0.11940298507462686
-            },
-            "percentile": {
-              "threshold": 2.7986269760131814,
-              "frr": 0.0297029702970297,
-              "recall": 0.8,
-              "error": 0.11442786069651742
-            }
-          },
-          {
-            "alpha": 0.05,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 2.1423752307891846,
-              "frr": 0.09900990099009901,
-              "recall": 0.9,
-              "error": 0.09950248756218906
-            },
-            "percentile": {
-              "threshold": 2.1171561241149894,
-              "frr": 0.09900990099009901,
-              "recall": 0.9,
-              "error": 0.09950248756218906
-            }
-          },
-          {
-            "alpha": 0.1,
-            "conformal_status": "valid",
-            "conformal": {
-              "threshold": 1.4824661016464233,
-              "frr": 0.12871287128712872,
-              "recall": 0.95,
-              "error": 0.08955223880597014
-            },
-            "percentile": {
-              "threshold": 1.4800859093666077,
-              "frr": 0.12871287128712872,
-              "recall": 0.96,
-              "error": 0.0845771144278607
-            }
-          }
-        ],
-        "realised_minus_nominal": {
-          "0.01": 0.009801980198019802,
-          "0.02": 0.009702970297029701,
-          "0.05": 0.04900990099009901,
-          "0.1": 0.02871287128712871
-        }
-      }
-    },
+    "per_board": {},
     "pooled": {
       "conformal": [
         {
           "alpha": 0.01,
-          "conformal_status": "valid",
+          "n_normals": 1662,
           "conformal": {
-            "threshold": 4.323429107666016,
-            "frr": 0.015754560530679935,
-            "recall": 0.38333333333333336,
-            "error": 0.31546134663341646
+            "threshold": 2.887704610824585,
+            "frr": 0.032490974729241874,
+            "recall": 0.48951994590939824,
+            "error": 0.3385281385281385
           },
           "percentile": {
-            "threshold": 4.246723375320415,
-            "frr": 0.017412935323383085,
-            "recall": 0.3958333333333333,
-            "error": 0.3100581878636742
-          }
+            "threshold": 2.7390754342079173,
+            "frr": 0.03790613718411552,
+            "recall": 0.5020283975659229,
+            "error": 0.33246753246753247
+          },
+          "calibration_status": "nominal met"
         },
         {
           "alpha": 0.02,
-          "conformal_status": "valid",
+          "n_normals": 1662,
           "conformal": {
-            "threshold": 3.779552459716797,
-            "frr": 0.03316749585406302,
-            "recall": 0.4816666666666667,
-            "error": 0.27514546965918535
+            "threshold": 2.1614139080047607,
+            "frr": 0.061371841155234655,
+            "recall": 0.5480054090601758,
+            "error": 0.31147186147186146
           },
           "percentile": {
-            "threshold": 3.7660892391204834,
-            "frr": 0.03399668325041459,
-            "recall": 0.4841666666666667,
-            "error": 0.2743142144638404
-          }
+            "threshold": 2.1384644269943247,
+            "frr": 0.06257521058965103,
+            "recall": 0.5503718728870859,
+            "error": 0.3103896103896104
+          },
+          "calibration_status": "exceeds nominal"
         },
         {
           "alpha": 0.05,
-          "conformal_status": "valid",
+          "n_normals": 1662,
           "conformal": {
-            "threshold": 2.7058537006378174,
-            "frr": 0.08374792703150911,
-            "recall": 0.6666666666666666,
-            "error": 0.2082294264339152
+            "threshold": 1.4571930170059204,
+            "frr": 0.11913357400722022,
+            "recall": 0.6267748478701826,
+            "error": 0.2818181818181818
           },
           "percentile": {
-            "threshold": 2.7044923424720757,
-            "frr": 0.08374792703150911,
-            "recall": 0.6666666666666666,
-            "error": 0.2082294264339152
-          }
+            "threshold": 1.4536660015583038,
+            "frr": 0.11913357400722022,
+            "recall": 0.6274509803921569,
+            "error": 0.2813852813852814
+          },
+          "calibration_status": "exceeds nominal"
         },
         {
           "alpha": 0.1,
-          "conformal_status": "valid",
+          "n_normals": 1662,
           "conformal": {
-            "threshold": 1.8490192890167236,
-            "frr": 0.1384742951907131,
-            "recall": 0.79,
-            "error": 0.1741479634247714
+            "threshold": 1.0789575576782227,
+            "frr": 0.1762936221419976,
+            "recall": 0.6815415821501014,
+            "error": 0.26731601731601734
           },
           "percentile": {
-            "threshold": 1.843714785575866,
-            "frr": 0.1384742951907131,
-            "recall": 0.7908333333333334,
-            "error": 0.17373233582709893
-          }
+            "threshold": 1.075724482536316,
+            "frr": 0.1762936221419976,
+            "recall": 0.6822177146720757,
+            "error": 0.2668831168831169
+          },
+          "calibration_status": "exceeds nominal"
         }
       ],
       "review_band": [
         {
           "abstention_frac": 0.1,
-          "n_abstained": 241,
-          "margin_error": 0.18244803695150116,
-          "random_error_mean": 0.20822170900692843,
-          "error_reduction_vs_random": 0.02577367205542724,
-          "ci_low": 0.02078521939953809,
-          "ci_high": 0.03094688221709005
+          "n_abstained": 462,
+          "margin_error": 0.2582972582972583,
+          "random_error_mean": 0.2818648388648389,
+          "error_reduction_vs_random": 0.023567580567580564,
+          "ci_low": 0.019240019240019224,
+          "ci_high": 0.02813852813852813
         },
         {
           "abstention_frac": 0.2,
-          "n_abstained": 481,
-          "margin_error": 0.14909090909090908,
-          "random_error_mean": 0.20833766233766232,
-          "error_reduction_vs_random": 0.059246753246753256,
-          "ci_low": 0.05090909090909093,
-          "ci_high": 0.06753246753246755
+          "n_abstained": 924,
+          "margin_error": 0.2307900432900433,
+          "random_error_mean": 0.28210173160173163,
+          "error_reduction_vs_random": 0.05131168831168831,
+          "ci_low": 0.04545454545454544,
+          "ci_high": 0.05777191558441556
         }
       ],
       "h3": {
-        "margin_auroc": 0.7922873413278431,
-        "disagreement_auroc": 0.4812108067329907,
-        "error_rate": 0.2082294264339152
+        "margin_auroc": 0.7534858505808748,
+        "disagreement_auroc": 0.340068925351548,
+        "error_rate": 0.2818181818181818
+      }
+    }
+  },
+  "contribution": {
+    "visa_fused_minus_dino": {
+      "pcb1": {
+        "24": null,
+        "20_24": null
+      },
+      "pcb2": {
+        "24": null,
+        "20_24": null
+      },
+      "pcb3": {
+        "24": null,
+        "20_24": null
+      },
+      "pcb4": {
+        "24": null,
+        "20_24": null
+      }
+    },
+    "screw_fused_minus_clip": {
+      "off": {
+        "delta": -0.0057388809182209455,
+        "ci_low": -0.06427205178340692,
+        "ci_high": 0.05466790697674401
+      },
+      "90": {
+        "delta": 0.020700963312154097,
+        "ci_low": -0.05431443547849953,
+        "ci_high": 0.09674785725416866
       }
     }
   },
   "criteria": {
-    "M1": "PASS",
+    "M1": "FAIL",
     "M2": "PASS",
     "R1": "FAIL",
-    "multi_layer_scope": "all recipes",
+    "multi_layer_scope": "disabled (use {24})",
     "ref_rot_90_enabled": false
   }
 }
