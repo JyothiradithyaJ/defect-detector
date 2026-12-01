@@ -194,6 +194,102 @@
         "json": "D:\\defect_cache\\proxy_ml\\scores_transistor_k4_s2_layers-24_rot-off.json"
       },
       {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.json"
+      },
+      {
+        "npz": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.npz",
+        "json": "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.json"
+      },
+      {
         "npz": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s0_layers-20_24_rot-off.npz",
         "json": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s0_layers-20_24_rot-off.json"
       },
@@ -218,117 +314,19 @@
         "json": "D:\\defect_cache\\proxy_ml\\scores_wood_k4_s2_layers-24_rot-off.json"
       }
     ],
-    "excluded_invalid": [
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s0_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s1_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb1_k4_s2_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s0_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s1_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb2_k4_s2_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s0_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s1_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb3_k4_s2_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s0_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s1_layers-24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz",
-      "D:\\defect_cache\\proxy_ml\\scores_visa_pcb4_k4_s2_layers-24_rot-off.npz"
-    ],
-    "errors": [
-      "scores_carpet_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_carpet_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_carpet_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_carpet_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_carpet_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_carpet_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_carpet_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_hazelnut_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_hazelnut_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_hazelnut_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_hazelnut_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_hazelnut_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_hazelnut_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_metal_nut_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_metal_nut_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_metal_nut_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_metal_nut_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_metal_nut_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_metal_nut_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_transistor_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_transistor_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s0_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s0_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s0_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s0_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s1_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s1_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s1_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s1_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s2_layers-20_24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s2_layers-20_24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_wood_k4_s2_layers-24_rot-off.json missing required fields: ['clip_weights_id']",
-      "scores_wood_k4_s2_layers-24_rot-off.npz: git_commit '9f98b26' predates CLIP fix commit",
-      "scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb1_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb1_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb1_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb1_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb1_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.015301 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb2_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.020166 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb3_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.017828 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s0_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s1_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s1_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s2_layers-20_24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free",
-      "scores_visa_pcb4_k4_s2_layers-24_rot-off.npz: CLIP score max diff 0.020467 >= 0.001 vs cache-free"
-    ],
+    "excluded_invalid": [],
+    "errors": [],
     "clip_table": [
       {
         "set": "autovi_ew",
         "n": 547,
         "n_normals": 225,
         "n_anomalies": 322,
-        "clip_auroc": 0.5656728778467909,
-        "cf_auroc": 0.5656728778467909,
-        "max_diff": 3.725290319278596e-10,
+        "clip_auroc": 0.4515113871635611,
+        "cf_auroc": 0.4515113871635611,
+        "max_diff": 4.656612873077393e-10,
         "r2_auroc": 0.4515113871635611,
-        "r2_max_diff": 0.012299962621182204,
+        "r2_max_diff": 4.656612873077393e-10,
         "ref_kind": "cache-free",
         "status": "PASS"
       },
@@ -343,7 +341,7 @@
         "r2_auroc": null,
         "r2_max_diff": null,
         "ref_kind": "cache-free",
-        "status": "PASS"
+        "status": "PASS (metadata missing, arrays verified)"
       },
       {
         "set": "hazelnut",
@@ -356,18 +354,18 @@
         "r2_auroc": null,
         "r2_max_diff": null,
         "ref_kind": "cache-free",
-        "status": "PASS"
+        "status": "PASS (metadata missing, arrays verified)"
       },
       {
         "set": "loco_sc",
         "n": 312,
         "n_normals": 119,
         "n_anomalies": 193,
-        "clip_auroc": 0.5350285191796926,
-        "cf_auroc": 0.5350285191796926,
-        "max_diff": 9.313225746154785e-10,
+        "clip_auroc": 0.5675534462489659,
+        "cf_auroc": 0.5675534462489659,
+        "max_diff": 7.450580603862722e-10,
         "r2_auroc": 0.5675534462489659,
-        "r2_max_diff": 0.006769989477470517,
+        "r2_max_diff": 7.450580603862722e-10,
         "ref_kind": "cache-free",
         "status": "PASS"
       },
@@ -382,7 +380,7 @@
         "r2_auroc": null,
         "r2_max_diff": null,
         "ref_kind": "cache-free",
-        "status": "PASS"
+        "status": "PASS (metadata missing, arrays verified)"
       },
       {
         "set": "screw",
@@ -408,59 +406,59 @@
         "r2_auroc": null,
         "r2_max_diff": null,
         "ref_kind": "cache-free",
+        "status": "PASS (metadata missing, arrays verified)"
+      },
+      {
+        "set": "visa_pcb1",
+        "n": 200,
+        "n_normals": 100,
+        "n_anomalies": 100,
+        "clip_auroc": 0.6662,
+        "cf_auroc": 0.6660999999999999,
+        "max_diff": 7.172329351305944e-05,
+        "r2_auroc": 0.6662,
+        "r2_max_diff": 4.656612873077393e-10,
+        "ref_kind": "cache-free",
         "status": "PASS"
       },
       {
-        "set": "pcb1",
+        "set": "visa_pcb2",
         "n": 200,
         "n_normals": 100,
         "n_anomalies": 100,
-        "clip_auroc": 0.6733000000000001,
-        "cf_auroc": 0.7793,
-        "max_diff": 0.015301238093525172,
-        "r2_auroc": null,
-        "r2_max_diff": null,
+        "clip_auroc": 0.7523,
+        "cf_auroc": 0.7523,
+        "max_diff": 4.656612873077393e-10,
+        "r2_auroc": 0.7523,
+        "r2_max_diff": 4.656612873077393e-10,
         "ref_kind": "cache-free",
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
-        "set": "pcb2",
-        "n": 200,
-        "n_normals": 100,
-        "n_anomalies": 100,
-        "clip_auroc": 0.6992,
-        "cf_auroc": 0.7303,
-        "max_diff": 0.020166374277323484,
-        "r2_auroc": null,
-        "r2_max_diff": null,
-        "ref_kind": "cache-free",
-        "status": "FAIL"
-      },
-      {
-        "set": "pcb3",
+        "set": "visa_pcb3",
         "n": 201,
         "n_normals": 101,
         "n_anomalies": 100,
-        "clip_auroc": 0.613960396039604,
-        "cf_auroc": 0.6893069306930694,
-        "max_diff": 0.017828107858076692,
-        "r2_auroc": null,
-        "r2_max_diff": null,
+        "clip_auroc": 0.6910891089108911,
+        "cf_auroc": 0.6910891089108911,
+        "max_diff": 4.656612873077393e-10,
+        "r2_auroc": 0.6910891089108911,
+        "r2_max_diff": 4.656612873077393e-10,
         "ref_kind": "cache-free",
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
-        "set": "pcb4",
+        "set": "visa_pcb4",
         "n": 201,
         "n_normals": 101,
         "n_anomalies": 100,
-        "clip_auroc": 0.8235643564356436,
-        "cf_auroc": 0.9158415841584159,
-        "max_diff": 0.020467005809769033,
-        "r2_auroc": null,
-        "r2_max_diff": null,
+        "clip_auroc": 0.8830693069306931,
+        "cf_auroc": 0.8830693069306931,
+        "max_diff": 9.313225746154785e-10,
+        "r2_auroc": 0.8830693069306931,
+        "r2_max_diff": 9.313225746154785e-10,
         "ref_kind": "cache-free",
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
         "set": "wood",
@@ -473,20 +471,240 @@
         "r2_auroc": null,
         "r2_max_diff": null,
         "ref_kind": "cache-free",
-        "status": "PASS"
+        "status": "PASS (metadata missing, arrays verified)"
       }
     ],
-    "passed": false
+    "passed": true
   },
   "visa": {
     "boards": {
-      "pcb1": null,
-      "pcb2": null,
-      "pcb3": null,
-      "pcb4": null
+      "pcb1": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "per_seed": [
+          {
+            "seed": 0,
+            "a_dino": 0.8222,
+            "a_clip": 0.6662,
+            "a_fused": 0.8456999999999999,
+            "b_dino": 0.9135,
+            "b_clip": 0.6662,
+            "b_fused": 0.9287
+          },
+          {
+            "seed": 1,
+            "a_dino": 0.7732000000000001,
+            "a_clip": 0.6662,
+            "a_fused": 0.7828,
+            "b_dino": 0.8955,
+            "b_clip": 0.6662,
+            "b_fused": 0.8846
+          },
+          {
+            "seed": 2,
+            "a_dino": 0.8487,
+            "a_clip": 0.6662,
+            "a_fused": 0.8646,
+            "b_dino": 0.9168000000000001,
+            "b_clip": 0.6662,
+            "b_fused": 0.9352
+          }
+        ],
+        "mean_a": {
+          "dino": 0.8147000000000001,
+          "clip": 0.6662,
+          "fused": 0.8310333333333334
+        },
+        "mean_b": {
+          "dino": 0.9086,
+          "clip": 0.6662,
+          "fused": 0.9161666666666667
+        },
+        "dino_delta": {
+          "delta": 0.09389999999999987,
+          "ci_low": 0.0688749377625172,
+          "ci_high": 0.12167467922113583
+        },
+        "fused_delta": {
+          "delta": 0.08513333333333328,
+          "ci_low": 0.06151807840552495,
+          "ci_high": 0.11121754702281283
+        }
+      },
+      "pcb2": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "per_seed": [
+          {
+            "seed": 0,
+            "a_dino": 0.82795,
+            "a_clip": 0.7523,
+            "a_fused": 0.8470000000000001,
+            "b_dino": 0.8966000000000001,
+            "b_clip": 0.7523,
+            "b_fused": 0.907
+          },
+          {
+            "seed": 1,
+            "a_dino": 0.78275,
+            "a_clip": 0.7523,
+            "a_fused": 0.8096,
+            "b_dino": 0.8736999999999999,
+            "b_clip": 0.7523,
+            "b_fused": 0.8878
+          },
+          {
+            "seed": 2,
+            "a_dino": 0.80255,
+            "a_clip": 0.7523,
+            "a_fused": 0.8243,
+            "b_dino": 0.8917,
+            "b_clip": 0.7523,
+            "b_fused": 0.9015
+          }
+        ],
+        "mean_a": {
+          "dino": 0.8044166666666667,
+          "clip": 0.7523,
+          "fused": 0.8269666666666667
+        },
+        "mean_b": {
+          "dino": 0.8873333333333333,
+          "clip": 0.7523,
+          "fused": 0.8987666666666666
+        },
+        "dino_delta": {
+          "delta": 0.08291666666666664,
+          "ci_low": 0.056674140865366936,
+          "ci_high": 0.11071179950075205
+        },
+        "fused_delta": {
+          "delta": 0.07179999999999986,
+          "ci_low": 0.0472747500367007,
+          "ci_high": 0.09924992499249932
+        }
+      },
+      "pcb3": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "per_seed": [
+          {
+            "seed": 0,
+            "a_dino": 0.8222277227722772,
+            "a_clip": 0.6910891089108911,
+            "a_fused": 0.8452475247524752,
+            "b_dino": 0.9346534653465347,
+            "b_clip": 0.6910891089108911,
+            "b_fused": 0.9378217821782179
+          },
+          {
+            "seed": 1,
+            "a_dino": 0.8194554455445544,
+            "a_clip": 0.6910891089108911,
+            "a_fused": 0.8443564356435643,
+            "b_dino": 0.9288118811881189,
+            "b_clip": 0.6910891089108911,
+            "b_fused": 0.9351485148514851
+          },
+          {
+            "seed": 2,
+            "a_dino": 0.815049504950495,
+            "a_clip": 0.6910891089108911,
+            "a_fused": 0.8305940594059406,
+            "b_dino": 0.9162376237623763,
+            "b_clip": 0.6910891089108911,
+            "b_fused": 0.9251485148514852
+          }
+        ],
+        "mean_a": {
+          "dino": 0.8189108910891089,
+          "clip": 0.6910891089108911,
+          "fused": 0.8400660066006601
+        },
+        "mean_b": {
+          "dino": 0.9265676567656765,
+          "clip": 0.6910891089108911,
+          "fused": 0.9327062706270627
+        },
+        "dino_delta": {
+          "delta": 0.10765676567656768,
+          "ci_low": 0.07727020466345184,
+          "ci_high": 0.139994513537448
+        },
+        "fused_delta": {
+          "delta": 0.09264026402640257,
+          "ci_low": 0.06299570916035288,
+          "ci_high": 0.12344030911412911
+        }
+      },
+      "pcb4": {
+        "seeds": [
+          0,
+          1,
+          2
+        ],
+        "per_seed": [
+          {
+            "seed": 0,
+            "a_dino": 0.8451485148514851,
+            "a_clip": 0.8830693069306931,
+            "a_fused": 0.9203960396039604,
+            "b_dino": 0.9668316831683168,
+            "b_clip": 0.8830693069306931,
+            "b_fused": 0.9759405940594059
+          },
+          {
+            "seed": 1,
+            "a_dino": 0.8287128712871287,
+            "a_clip": 0.8830693069306931,
+            "a_fused": 0.9114851485148513,
+            "b_dino": 0.9608910891089109,
+            "b_clip": 0.8830693069306931,
+            "b_fused": 0.9741584158415841
+          },
+          {
+            "seed": 2,
+            "a_dino": 0.8212871287128712,
+            "a_clip": 0.8830693069306931,
+            "a_fused": 0.8918811881188118,
+            "b_dino": 0.960990099009901,
+            "b_clip": 0.8830693069306931,
+            "b_fused": 0.9691089108910891
+          }
+        ],
+        "mean_a": {
+          "dino": 0.8317161716171616,
+          "clip": 0.8830693069306931,
+          "fused": 0.9079207920792078
+        },
+        "mean_b": {
+          "dino": 0.9629042904290429,
+          "clip": 0.8830693069306931,
+          "fused": 0.973069306930693
+        },
+        "dino_delta": {
+          "delta": 0.1311881188118813,
+          "ci_low": 0.0964441657533133,
+          "ci_high": 0.1678907408978988
+        },
+        "fused_delta": {
+          "delta": 0.0651485148514852,
+          "ci_low": 0.04148849245140755,
+          "ci_high": 0.09285900128746355
+        }
+      }
     },
-    "m1_pass": false,
-    "m1_hits": 0
+    "m1_pass": true,
+    "m1_hits": 4
   },
   "mvtec_dev": {
     "categories": {
@@ -952,37 +1170,37 @@
         "overall": {
           "24": {
             "dino": 0.8593779480704198,
-            "clip": 0.5350285191796926,
-            "fused": 0.8549948476800046
+            "clip": 0.5675534462489659,
+            "fused": 0.8577088866634738
           },
           "20_24": {
             "dino": 0.8731803602269923,
-            "clip": 0.5350285191796926,
-            "fused": 0.8676942279502473
+            "clip": 0.5675534462489659,
+            "fused": 0.8674910378659235
           }
         },
         "structural": {
           "24": {
             "dino": 0.9058329214038556,
-            "clip": 0.5742956005931785,
-            "fused": 0.8922722029988467
+            "clip": 0.6177953534354919,
+            "fused": 0.9022573735376503
           },
           "20_24": {
             "dino": 0.9433185038721371,
-            "clip": 0.5742956005931785,
-            "fused": 0.9332015159004778
+            "clip": 0.6177953534354919,
+            "fused": 0.9392651178118306
           }
         },
         "logical": {
           "24": {
             "dino": 0.8228161635024381,
-            "clip": 0.5041238717709307,
-            "fused": 0.8256561884012865
+            "clip": 0.5280112044817927,
+            "fused": 0.8226475775495383
           },
           "20_24": {
             "dino": 0.8179790434692396,
-            "clip": 0.5041238717709307,
-            "fused": 0.816137566137566
+            "clip": 0.5280112044817927,
+            "fused": 0.8110021786492374
           }
         }
       }
@@ -990,19 +1208,19 @@
     "autovi_ew": {
       "overall": {
         "dino": 0.6393742811134117,
-        "clip": 0.5656728778467909,
-        "fused": 0.6531216931216931
+        "clip": 0.45151138716356104,
+        "fused": 0.6166413618587532
       },
       "defect_types": {
         "fastening": {
           "count": 277,
           "dino": 0.6040968043856131,
-          "fused": 0.6222275705308196
+          "fused": 0.5820296831127155
         },
         "multiple": {
           "count": 33,
           "dino": 0.879057239057239,
-          "fused": 0.8750168350168351
+          "fused": 0.8574186307519641
         }
       },
       "excluded_under_20": [
@@ -1022,74 +1240,411 @@
     }
   },
   "decision": {
-    "per_board": {},
+    "per_board": {
+      "pcb1": {
+        "rows": [
+          {
+            "alpha": 0.01,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 3.3650341033935547,
+              "frr": 0.02,
+              "recall": 0.46,
+              "error": 0.28
+            },
+            "percentile": {
+              "threshold": 3.175065746307373,
+              "frr": 0.03,
+              "recall": 0.52,
+              "error": 0.255
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.02,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 2.969970226287842,
+              "frr": 0.04,
+              "recall": 0.64,
+              "error": 0.2
+            },
+            "percentile": {
+              "threshold": 2.884140458106993,
+              "frr": 0.05,
+              "recall": 0.67,
+              "error": 0.19
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.05,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 2.581812620162964,
+              "frr": 0.12,
+              "recall": 0.83,
+              "error": 0.145
+            },
+            "percentile": {
+              "threshold": 2.5761030673980714,
+              "frr": 0.12,
+              "recall": 0.83,
+              "error": 0.145
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.1,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 2.3546156883239746,
+              "frr": 0.23,
+              "recall": 0.87,
+              "error": 0.18
+            },
+            "percentile": {
+              "threshold": 2.3304049968719487,
+              "frr": 0.25,
+              "recall": 0.87,
+              "error": 0.19
+            },
+            "calibration_status": "exceeds nominal"
+          }
+        ],
+        "realised_minus_nominal": {
+          "0.01": 0.01,
+          "0.02": 0.02,
+          "0.05": 0.06999999999999999,
+          "0.1": 0.13
+        },
+        "calibration_status": {
+          "0.01": "nominal met",
+          "0.02": "nominal met",
+          "0.05": "nominal met",
+          "0.1": "exceeds nominal"
+        }
+      },
+      "pcb2": {
+        "rows": [
+          {
+            "alpha": 0.01,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 5.642111301422119,
+              "frr": 0.02,
+              "recall": 0.22,
+              "error": 0.4
+            },
+            "percentile": {
+              "threshold": 4.32110876560211,
+              "frr": 0.02,
+              "recall": 0.38,
+              "error": 0.32
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.02,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 3.765799045562744,
+              "frr": 0.02,
+              "recall": 0.41,
+              "error": 0.305
+            },
+            "percentile": {
+              "threshold": 3.709148726463318,
+              "frr": 0.02,
+              "recall": 0.43,
+              "error": 0.295
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.05,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 2.753866672515869,
+              "frr": 0.06,
+              "recall": 0.62,
+              "error": 0.22
+            },
+            "percentile": {
+              "threshold": 2.71201798915863,
+              "frr": 0.06,
+              "recall": 0.62,
+              "error": 0.22
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.1,
+            "n_normals": 100,
+            "conformal": {
+              "threshold": 1.9283802509307861,
+              "frr": 0.11,
+              "recall": 0.73,
+              "error": 0.19
+            },
+            "percentile": {
+              "threshold": 1.8175640344619761,
+              "frr": 0.11,
+              "recall": 0.74,
+              "error": 0.185
+            },
+            "calibration_status": "nominal met"
+          }
+        ],
+        "realised_minus_nominal": {
+          "0.01": 0.01,
+          "0.02": 0.0,
+          "0.05": 0.009999999999999995,
+          "0.1": 0.009999999999999995
+        },
+        "calibration_status": {
+          "0.01": "nominal met",
+          "0.02": "nominal met",
+          "0.05": "nominal met",
+          "0.1": "nominal met"
+        }
+      },
+      "pcb3": {
+        "rows": [
+          {
+            "alpha": 0.01,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 2.5982797145843506,
+              "frr": 0.009900990099009901,
+              "recall": 0.43,
+              "error": 0.2885572139303483
+            },
+            "percentile": {
+              "threshold": 2.4089699912071207,
+              "frr": 0.009900990099009901,
+              "recall": 0.46,
+              "error": 0.2736318407960199
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.02,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 2.1616368293762207,
+              "frr": 0.009900990099009901,
+              "recall": 0.49,
+              "error": 0.25870646766169153
+            },
+            "percentile": {
+              "threshold": 2.1082021951675407,
+              "frr": 0.009900990099009901,
+              "recall": 0.53,
+              "error": 0.23880597014925373
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.05,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 1.5431804656982422,
+              "frr": 0.039603960396039604,
+              "recall": 0.68,
+              "error": 0.1791044776119403
+            },
+            "percentile": {
+              "threshold": 1.52622947692871,
+              "frr": 0.039603960396039604,
+              "recall": 0.69,
+              "error": 0.17412935323383086
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.1,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 1.2252041101455688,
+              "frr": 0.07920792079207921,
+              "recall": 0.74,
+              "error": 0.1691542288557214
+            },
+            "percentile": {
+              "threshold": 1.209060108661652,
+              "frr": 0.07920792079207921,
+              "recall": 0.75,
+              "error": 0.16417910447761194
+            },
+            "calibration_status": "nominal met"
+          }
+        ],
+        "realised_minus_nominal": {
+          "0.01": -9.90099009900991e-05,
+          "0.02": -0.0100990099009901,
+          "0.05": -0.010396039603960398,
+          "0.1": -0.020792079207920797
+        },
+        "calibration_status": {
+          "0.01": "nominal met",
+          "0.02": "nominal met",
+          "0.05": "nominal met",
+          "0.1": "nominal met"
+        }
+      },
+      "pcb4": {
+        "rows": [
+          {
+            "alpha": 0.01,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 3.583951711654663,
+              "frr": 0.019801980198019802,
+              "recall": 0.72,
+              "error": 0.14925373134328357
+            },
+            "percentile": {
+              "threshold": 3.429031765460967,
+              "frr": 0.019801980198019802,
+              "recall": 0.75,
+              "error": 0.13432835820895522
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.02,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 3.1487314701080322,
+              "frr": 0.039603960396039604,
+              "recall": 0.81,
+              "error": 0.11442786069651742
+            },
+            "percentile": {
+              "threshold": 3.1117105293273917,
+              "frr": 0.039603960396039604,
+              "recall": 0.82,
+              "error": 0.10945273631840796
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.05,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 2.2096850872039795,
+              "frr": 0.09900990099009901,
+              "recall": 0.94,
+              "error": 0.07960199004975124
+            },
+            "percentile": {
+              "threshold": 2.174423825740811,
+              "frr": 0.09900990099009901,
+              "recall": 0.94,
+              "error": 0.07960199004975124
+            },
+            "calibration_status": "nominal met"
+          },
+          {
+            "alpha": 0.1,
+            "n_normals": 101,
+            "conformal": {
+              "threshold": 1.6420059204101562,
+              "frr": 0.1188118811881188,
+              "recall": 0.96,
+              "error": 0.07960199004975124
+            },
+            "percentile": {
+              "threshold": 1.6312262296676638,
+              "frr": 0.12871287128712872,
+              "recall": 0.96,
+              "error": 0.0845771144278607
+            },
+            "calibration_status": "nominal met"
+          }
+        ],
+        "realised_minus_nominal": {
+          "0.01": 0.009801980198019802,
+          "0.02": 0.019603960396039604,
+          "0.05": 0.04900990099009901,
+          "0.1": 0.0188118811881188
+        },
+        "calibration_status": {
+          "0.01": "nominal met",
+          "0.02": "nominal met",
+          "0.05": "nominal met",
+          "0.1": "nominal met"
+        }
+      }
+    },
     "pooled": {
       "conformal": [
         {
           "alpha": 0.01,
-          "n_normals": 1662,
+          "n_normals": 1206,
           "conformal": {
-            "threshold": 2.887704610824585,
-            "frr": 0.032490974729241874,
-            "recall": 0.48951994590939824,
-            "error": 0.3385281385281385
+            "threshold": 4.351678371429443,
+            "frr": 0.01824212271973466,
+            "recall": 0.41083333333333333,
+            "error": 0.3029925187032419
           },
           "percentile": {
-            "threshold": 2.7390754342079173,
-            "frr": 0.03790613718411552,
-            "recall": 0.5020283975659229,
-            "error": 0.33246753246753247
+            "threshold": 4.341542248725889,
+            "frr": 0.01824212271973466,
+            "recall": 0.4116666666666667,
+            "error": 0.3025768911055694
           },
           "calibration_status": "nominal met"
         },
         {
           "alpha": 0.02,
-          "n_normals": 1662,
+          "n_normals": 1206,
           "conformal": {
-            "threshold": 2.1614139080047607,
-            "frr": 0.061371841155234655,
-            "recall": 0.5480054090601758,
-            "error": 0.31147186147186146
+            "threshold": 3.7577860355377197,
+            "frr": 0.03897180762852405,
+            "recall": 0.5083333333333333,
+            "error": 0.2647547797173732
           },
           "percentile": {
-            "threshold": 2.1384644269943247,
-            "frr": 0.06257521058965103,
-            "recall": 0.5503718728870859,
-            "error": 0.3103896103896104
+            "threshold": 3.7565200853347784,
+            "frr": 0.03897180762852405,
+            "recall": 0.5083333333333333,
+            "error": 0.2647547797173732
           },
-          "calibration_status": "exceeds nominal"
+          "calibration_status": "nominal met"
         },
         {
           "alpha": 0.05,
-          "n_normals": 1662,
+          "n_normals": 1206,
           "conformal": {
-            "threshold": 1.4571930170059204,
-            "frr": 0.11913357400722022,
-            "recall": 0.6267748478701826,
-            "error": 0.2818181818181818
+            "threshold": 2.753866672515869,
+            "frr": 0.08043117744610281,
+            "recall": 0.6783333333333333,
+            "error": 0.20074812967581046
           },
           "percentile": {
-            "threshold": 1.4536660015583038,
-            "frr": 0.11913357400722022,
-            "recall": 0.6274509803921569,
-            "error": 0.2813852813852814
+            "threshold": 2.741237533092497,
+            "frr": 0.08043117744610281,
+            "recall": 0.6808333333333333,
+            "error": 0.19950124688279303
           },
           "calibration_status": "exceeds nominal"
         },
         {
           "alpha": 0.1,
-          "n_normals": 1662,
+          "n_normals": 1206,
           "conformal": {
-            "threshold": 1.0789575576782227,
-            "frr": 0.1762936221419976,
-            "recall": 0.6815415821501014,
-            "error": 0.26731601731601734
+            "threshold": 1.8687081336975098,
+            "frr": 0.1384742951907131,
+            "recall": 0.8125,
+            "error": 0.1629260182876143
           },
           "percentile": {
-            "threshold": 1.075724482536316,
-            "frr": 0.1762936221419976,
-            "recall": 0.6822177146720757,
-            "error": 0.2668831168831169
+            "threshold": 1.8669880151748655,
+            "frr": 0.1384742951907131,
+            "recall": 0.8133333333333334,
+            "error": 0.1625103906899418
           },
           "calibration_status": "exceeds nominal"
         }
@@ -1097,47 +1652,79 @@
       "review_band": [
         {
           "abstention_frac": 0.1,
-          "n_abstained": 462,
-          "margin_error": 0.2582972582972583,
-          "random_error_mean": 0.2818648388648389,
-          "error_reduction_vs_random": 0.023567580567580564,
-          "ci_low": 0.019240019240019224,
-          "ci_high": 0.02813852813852813
+          "n_abstained": 241,
+          "margin_error": 0.17367205542725173,
+          "random_error_mean": 0.20074272517321018,
+          "error_reduction_vs_random": 0.027070669745958436,
+          "ci_low": 0.021709006928406466,
+          "ci_high": 0.032332563510392626
         },
         {
           "abstention_frac": 0.2,
-          "n_abstained": 924,
-          "margin_error": 0.2307900432900433,
-          "random_error_mean": 0.28210173160173163,
-          "error_reduction_vs_random": 0.05131168831168831,
-          "ci_low": 0.04545454545454544,
-          "ci_high": 0.05777191558441556
+          "n_abstained": 481,
+          "margin_error": 0.13922077922077922,
+          "random_error_mean": 0.20086337662337664,
+          "error_reduction_vs_random": 0.061642597402597414,
+          "ci_low": 0.0535064935064935,
+          "ci_high": 0.06961038961038962
         }
       ],
       "h3": {
-        "margin_auroc": 0.7534858505808748,
-        "disagreement_auroc": 0.340068925351548,
-        "error_rate": 0.2818181818181818
+        "margin_auroc": 0.7940911425276886,
+        "disagreement_auroc": 0.5259283663271996,
+        "error_rate": 0.20074812967581046
       }
     }
   },
   "contribution": {
     "visa_fused_minus_dino": {
       "pcb1": {
-        "24": null,
-        "20_24": null
+        "24": {
+          "delta": 0.01633333333333331,
+          "ci_low": -0.006546366335692258,
+          "ci_high": 0.03883483725976757
+        },
+        "20_24": {
+          "delta": 0.0075666666666667215,
+          "ci_low": -0.007705160527106872,
+          "ci_high": 0.024153126731548864
+        }
       },
       "pcb2": {
-        "24": null,
-        "20_24": null
+        "24": {
+          "delta": 0.02255000000000007,
+          "ci_low": 0.007909559907670841,
+          "ci_high": 0.03722136937251429
+        },
+        "20_24": {
+          "delta": 0.011433333333333295,
+          "ci_low": 0.0021880657656520005,
+          "ci_high": 0.02084237319423097
+        }
       },
       "pcb3": {
-        "24": null,
-        "20_24": null
+        "24": {
+          "delta": 0.021155115511551248,
+          "ci_low": 0.0004490975637928746,
+          "ci_high": 0.04322000732376621
+        },
+        "20_24": {
+          "delta": 0.006138613861386144,
+          "ci_low": -0.003951156717790405,
+          "ci_high": 0.01765714622456193
+        }
       },
       "pcb4": {
-        "24": null,
-        "20_24": null
+        "24": {
+          "delta": 0.07620462046204624,
+          "ci_low": 0.044064006073809794,
+          "ci_high": 0.10696015211640207
+        },
+        "20_24": {
+          "delta": 0.010165016501650137,
+          "ci_low": 0.0003640908033207685,
+          "ci_high": 0.02063603891358672
+        }
       }
     },
     "screw_fused_minus_clip": {
@@ -1154,10 +1741,10 @@
     }
   },
   "criteria": {
-    "M1": "FAIL",
+    "M1": "PASS",
     "M2": "PASS",
     "R1": "FAIL",
-    "multi_layer_scope": "disabled (use {24})",
+    "multi_layer_scope": "all recipes",
     "ref_rot_90_enabled": false
   }
 }
