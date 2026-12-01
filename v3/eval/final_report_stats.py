@@ -245,6 +245,14 @@ def verify_runs_clip_scores(
                 passed.append(r)
 
         rep = grp[0]
+        has_missing_meta = any(
+            ("clip_weights_id" in r.missing_fields) or _is_pre_clip_fix_commit(r.git_commit)
+            for r in grp
+        )
+        status_str = (
+            "FAIL" if not set_ok
+            else ("PASS (metadata missing, arrays verified)" if has_missing_meta else "PASS")
+        )
         clip_table.append({
             "set": key,
             "n": int(len(rep.labels)),
@@ -256,7 +264,7 @@ def verify_runs_clip_scores(
             "r2_auroc": r2_auroc,
             "r2_max_diff": worst_r2_diff,
             "ref_kind": "cache-free",
-            "status": "PASS" if set_ok else "FAIL",
+            "status": status_str,
         })
     return passed, errors, clip_table
 

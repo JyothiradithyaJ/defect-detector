@@ -307,12 +307,12 @@ def main(argv: list[str] | None = None) -> int:
     while True:
         recs = runner.process_once()
         if ns.once:
-            counts = {v: sum(1 for r in recs if r.get("verdict") == v) for v in ("PASS", "REVIEW", "REJECT")}
+            counts = {v: sum(1 for r in recs if r.get("verdict") == v) for v in ("PASS", "REVIEW", "REWORK", "REJECT")}
             labeled = [r for r in recs if "is_defect" in r]
             if labeled:
                 defs = [r for r in labeled if r["is_defect"]]
                 norms = [r for r in labeled if not r["is_defect"]]
-                rec_rate = sum(1 for r in defs if r["verdict"] == "REJECT") / len(defs) if defs else float("nan")
+                rec_rate = sum(1 for r in defs if r["verdict"] in {"REWORK", "REJECT"}) / len(defs) if defs else float("nan")
                 frr = sum(1 for r in norms if r["verdict"] != "PASS") / len(norms) if norms else float("nan")
                 lbl_str = f" | recall={rec_rate:.4f} frr={frr:.4f} (n={len(labeled)})"
             else:

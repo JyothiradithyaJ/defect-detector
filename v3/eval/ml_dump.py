@@ -26,6 +26,7 @@ from v3.eval.metrics import image_auroc
 from v3.eval.ml_clip_gate import (
     build_verified_clip_scorer,
     compute_clip_weights_id,
+    reference_sample_category,
     run_clip_gate,
     run_clip_verify,
     run_mvtec_gate,
@@ -145,7 +146,7 @@ def run_ml_eval_for_dataset(
         for idx_p, (p, lb, dt) in enumerate(zip(paths, lbls, dtypes)):
             kp = f"{key}:{p.resolve()}"
             if kp not in cmem:
-                smp = DatasetSample(f"{key}/{idx_p}_{p.name}", key, dt, lb, p, None)
+                smp = DatasetSample(f"{key}/{idx_p}_{p.name}", reference_sample_category(p, key), dt, lb, p, None)
                 cmem[kp] = float(clip_scorer.score_sample(smp, metric_max_side=256, need_heatmap=False)[0])
             out[idx_p] = cmem[kp]
         return out
@@ -194,7 +195,8 @@ def run_ml_eval_for_dataset(
     summary = {
         "dataset": key, "k": k, "seed": seed, "layers": list(layers), "ref_rot": ref_rot,
         "is_free_pose": is_free_pose(key, pose_map), "topk_frac": topk_frac,
-        "clip_source": clip_source, "clip_weights_id": clip_weights_id, "git_commit": get_git_commit(),
+        "clip_source": clip_source, "clip_weights_id": clip_weights_id,
+        "clip_path_id": "ref_to_step5_category_v1", "git_commit": get_git_commit(),
         "config_hash": load_v3_config(DEFAULT_CONFIG_PATH).config_hash,
         "auroc": auroc, "clip_auroc": clip_auroc, "fused_auroc": fused_auroc,
         "weights": {"w_d": 0.7, "w_c": 0.3},

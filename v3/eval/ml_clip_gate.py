@@ -268,9 +268,15 @@ def compute_clip_weights_id(clip_scorer: Any) -> str:
     return wid
 
 
-def score_paths_cache_free(
+def reference_sample_category(image_path: Path, fallback_key: str) -> str:
+    """Match to_step5_samples category naming (p.parent.parent.name) used by production/round-2."""
+    return image_path.parent.parent.name or fallback_key
+
+
+def _score_paths_cache_free_impl(
     paths: list[Path],
     key: str,
+    use_reference_category: bool = True,
     device: str | None = None,
     clip_scorer: Any = None,
 ) -> np.ndarray:
@@ -303,12 +309,45 @@ def score_paths_cache_free(
     ext.get_features = _nocache  # type: ignore[method-assign]
     try:
         scores = [
-            float(sc.score_sample(DatasetSample(f"{key}/{i}_{p.name}", key, "unknown", 0, p, None), metric_max_side=256, need_heatmap=False)[0])
+            float(
+                sc.score_sample(
+                    DatasetSample(
+                        f"{key}/{i}_{p.name}",
+                        reference_sample_category(p, key) if use_reference_category else key,
+                        "unknown",
+                        0,
+                        p,
+                        None,
+                    ),
+                    metric_max_side=256,
+                    need_heatmap=False,
+                )[0]
+            )
             for i, p in enumerate(paths)
         ]
     finally:
         ext.get_features = orig_get  # type: ignore[method-assign]
     return np.asarray(scores, dtype=np.float64)
+
+
+def score_paths_cache_free(
+    paths: list[Path],
+    key: str,
+    device: str | None = None,
+    clip_scorer: Any = None,
+) -> np.ndarray:
+    """Cache-free wrapper around the reference production CLIP path (to_step5_samples category)."""
+    return _score_paths_cache_free_impl(paths, key=key, use_reference_category=True, device=device, clip_scorer=clip_scorer)
+
+
+def score_paths_cache_free_by_key(
+    paths: list[Path],
+    key: str,
+    device: str | None = None,
+    clip_scorer: Any = None,
+) -> np.ndarray:
+    """Legacy cross-check only: cache-free CLIP scoring with category=key."""
+    return _score_paths_cache_free_impl(paths, key=key, use_reference_category=False, device=device, clip_scorer=clip_scorer)
 
 
 def verify_dumps_cache_free(
