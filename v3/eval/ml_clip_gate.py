@@ -269,8 +269,10 @@ def compute_clip_weights_id(clip_scorer: Any) -> str:
 
 
 def reference_sample_category(image_path: Path, fallback_key: str) -> str:
-    """Match to_step5_samples category naming (p.parent.parent.name) used by production/round-2."""
-    return image_path.parent.parent.name or fallback_key
+    """Match Path A (_load_gate_samples): to_step5_samples for PROXY_KEYS, category name for MVTec."""
+    if fallback_key in PROXY_KEYS:
+        return image_path.parent.parent.name or fallback_key
+    return fallback_key
 
 
 def _score_paths_cache_free_impl(
