@@ -1,178 +1,45 @@
-# Defect Detector
+# Defect Detector v3 — Final Summary & Reproduction Guide
 
-Industrial anomaly detection on MVTec AD using a frozen OpenCLIP ViT-B/32 backbone.
+## What the System Does
+Defect Detector v3 is a training-free industrial visual anomaly detection and inspection station pipeline. It extracts frozen DINOv2 (`dinov2_vitl14_reg`) patch representations across single or multiple transformer layers (`{24}` or `{20, 24}`), scores query images against a few-shot normal reference bank via `GlobalKNNScorer` / `MultiLayerKNNScorer`, optionally fuses with a frozen OpenCLIP (`ViT-L-14-336`) branch (`BranchFuser`), and routes inspection outcomes (`PASS`, `REVIEW`, `REJECT`) using split-conformal thresholding (`tau`) with human-in-the-loop recalibration (`v3/station/run.py`).
 
-## Phase 1 detector architecture
+## What Is Measured
+- **Image-level anomaly discrimination**: AUROC and AUPRC across few-shot reference budgets, single-layer vs. multi-layer DINOv2 representations, and pose-aware reference rotation (`free_pose` vs. `fixed_pose` in `v3/config/pose_classes.yaml`).
+- **Branch fusion & integrity gates**: Standalone CLIP vs. DINOv2 vs. fused scoring, plus cache-free CLIP and MVTec DINO/CLIP regression gates (`v3/docs/PROTOCOL_STRONG_V1.md`).
+- **Conformal operating points & station throughput**: Nominal vs. realised false-reject rate (FRR), `REVIEW` band routing, and per-image station latency (`seconds_per_image` in `log.jsonl`).
 
-Phase 1 is intentionally a **pure zero-shot CLIP detector**. It combines:
+## Public Proxy Datasets & Data Disclosure
+**No proprietary or real production wire-harness data was used in this project.** All evaluations and station demonstrations use public proxy datasets under their respective licenses:
+- **VisA PCB** (`pcb1`–`pcb4`): CC BY 4.0
+- **MVTec AD**: CC BY-NC-SA 4.0
+- **MVTec LOCO AD** (`splicing_connectors`): CC BY-NC-SA 4.0
+- **AutoVI** (`engine_wiring`): CC BY-NC-SA 4.0
 
-- Frozen OpenCLIP ViT-B/32 image/text features.
-- A compositional normal/anomalous prompt ensemble.
-- Three final visual-transformer intermediate feature maps for local scoring.
-- Robust top-10% local aggregation instead of a single maximum patch.
-- Fixed calibration-selected language-fusion weights: **GLOBAL_WEIGHT=0.95** and **LOCAL_WEIGHT=0.05**.
-- Temperature-and-intercept calibration fitted only on the held-out calibration split.
-- 7x7 multi-layer CLIP anomaly heatmaps with horizontal-flip test-time
-  augmentation for localization. The anomaly orientation is
-  `normal similarity - anomalous similarity`, selected on the calibration split.
-- MVTec-compatible AU-PRO, pixel AUROC, image AUROC, and ECE reporting.
+## Claims vs. Evidence
+All quantitative metrics are reported in [`RESULTS_FINAL.md`](RESULTS_FINAL.md); no result numbers are duplicated here.
 
-The category-specific normal-reference memory used in earlier experiments is **not part of Phase 1**. Its implementation is retained under `backend/experimental/` only as a decision trace; its large tensor cache was removed.
+| Claim | Evidence Reference |
+| :--- | :--- |
+| Multi-layer DINOv2 (`{20, 24}`) improves over single-layer (`{24}`) on fixed-pose VisA PCBs | `RESULTS_FINAL.md` — Multi-Layer DINO Ablation & VisA PCB Summary |
+| Pose-aware reference rotation lifts isotropic `free_pose` objects without breaking `fixed_pose` parts | `RESULTS_FINAL.md` — Pose-Aware Rotation Evaluation (`screw`, `hazelnut`, `metal_nut`) |
+| MVTec dev categories show no regression under `{20, 24}` | `RESULTS_FINAL.md` — MVTec Dev Regression Check |
+| Round-2 OpenCLIP weights and MVTec DINO/CLIP gates pass cache-free verification | `RESULTS_FINAL.md` — CLIP Gate & Cache-Free Verification |
+| DINO-only vs. DINO+CLIP fusion trade-offs across proxy domains | `RESULTS_FINAL.md` — Branch Fusion Comparison |
+| Station demo (`--once` on `visa_pcb1`) logs conformal verdicts, hashes, layers, and latency | `RESULTS_FINAL.md` — Station Demo & Conformal Calibration |
 
-### Working principle
+## Known Limitations
+1. **Logical / semantic defects**: Patch-level k-NN scoring targets local appearance anomalies and does not enforce global structural or logical rules (e.g., component count or wiring topology invariants).
+2. **AutoVI fastening & overall performance**: Complex multi-part engine-wiring scenes with fastening variations remain challenging for training-free few-shot matching.
+3. **CLIP branch weak alone**: Zero-shot OpenCLIP alone underperforms DINOv2 patch k-NN on fine-grained PCB and surface defects.
+4. **DINO–CLIP disagreement**: The DINOv2 and OpenCLIP branches can disagree on borderline or domain-shifted samples, limiting fixed-weight fusion gains.
+5. **Adaptive weighting headroom**: Static fusion weights (`w_d`, `w_c`) leave headroom compared to category- or regime-adaptive weighting.
+6. **Conformal exchangeability shift**: On VisA, calibrating `tau` on `train` normals while evaluating on `test` normals violates exchangeability and shifts realised FRR relative to the nominal target; production deployments must calibrate on recent target-line normals and recalibrate via `review-apply` + `recalibrate` (`PROTOCOL_STRONG_V1.md` Amendment S0-A5).
 
-> The system asks CLIP whether an image looks semantically defective, both globally and in local patches, and calibrates that score into a probability.
+## How to Reproduce
+Run the end-to-end gated reproduction script from the repository root in PowerShell:
 
-## Active output
-
-The evaluator records `defect_logit`, the primary calibrated
-`defect_probability`, and a heatmap. The calibrated probability is:
-
-```text
-sigmoid(defect_logit / temperature + bias)
+```powershell
+.\scripts\reproduce_final.ps1
 ```
 
-The current Phase 1 evaluation does not use the repository's experimental MC
-Dropout scoring head.
-
-## Requirements
-
-- Python 3.12 recommended.
-- CPU-compatible PyTorch or a CUDA PyTorch installation.
-- Dependencies in `backend/requirements.txt`.
-- MVTec AD extracted to `data/mvtec_ad/`.
-
-## Setup
-
-From the repository root:
-
-```bash
-python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-pip install -r backend/requirements.txt
-```
-
-Generate deterministic calibration/evaluation manifests if they do not already exist:
-
-```bash
-python backend/scripts/create_mvtec_manifests.py
-```
-
-The active Phase 1 manifest generator does not create a normal-reference cache.
-
-## Fit calibration
-
-Fit the positive temperature and intercept against the language-only anomaly score:
-
-```bash
-python backend/scripts/fit_temperature.py --device cpu
-```
-
-For CUDA:
-
-```bash
-python backend/scripts/fit_temperature.py --device cuda
-```
-
-The script writes a fresh `backend/config/calibration.json`. Do not hand-edit the fitted temperature.
-
-## Evaluate
-
-After calibration:
-
-```bash
-python backend/scripts/evaluate_mvtec.py --device cpu
-```
-
-The report is written to:
-
-```text
-artifacts/evaluations/results.json
-artifacts/evaluations/results.csv
-```
-
-For a quick category-specific run:
-
-```bash
-python backend/scripts/evaluate_mvtec.py --device cpu --categories bottle cable zipper
-```
-
-Evaluation reports image AUROC, pixel AUROC, AU-PRO at FPR=0.30, and ECE.
-Pixel metrics use heatmaps and masks downsampled to a maximum side of 256 by
-default, which avoids multi-gigabyte allocations when evaluating a category.
-Use `--metric-max-side 0` only when enough RAM is available for native-resolution
-metrics.
-
-### Heatmap polarity diagnostic
-
-Heatmap polarity was selected on the held-out calibration split before the
-evaluation split was touched: `inverted` (normal-prompt similarity minus
-anomalous-prompt similarity) won with macro AU-PRO `0.4468` and macro pixel
-AUROC `0.6884`, versus `0.0847` and `0.3116` for the native orientation. It is
-therefore the default for evaluation. To reproduce the selection procedure on a
-fresh calibration split, run native and inverted maps into separate directories:
-
-```bash
-python backend/scripts/evaluate_mvtec.py --device cpu --split-manifest data/manifests/calibration.json --categories bottle --heatmap-polarity native --output-dir artifacts/calibration-native
-python backend/scripts/evaluate_mvtec.py --device cpu --split-manifest data/manifests/calibration.json --categories bottle --heatmap-polarity inverted --output-dir artifacts/calibration-inverted
-```
-
-Use the selected polarity unchanged on the evaluation split. The standard full
-evaluation defaults to `--heatmap-polarity inverted` and downsampled metric maps
-(`--metric-max-side 256`) so it can complete within typical workstation memory.
-
-## Localization metric
-
-Phase 1 uses the released MVTec-style PRO protocol: connected ground-truth regions are weighted equally, normal pixels determine FPR, and the PRO curve is integrated only up to FPR=0.30. The implementation uses exact score thresholds rather than the previous 200-threshold approximation, at the configured metric-map resolution.
-
-The MVTec project page provides the reference evaluation code used for consistent benchmark evaluation. For publication claims, cross-check final maps/numbers against that released evaluator.
-
-## Calibration sanity check
-
-Before trusting ECE, inspect the fitted temperature and generate a reliability diagram from the evaluation probabilities. The calibration split is separate from the evaluation split, and no evaluation labels are used for fitting.
-
-## Tests
-
-Run:
-
-```bash
-pytest backend/tests
-```
-
-## Repository layout
-
-```text
-backend/
-  app/core/
-    clip_encoder.py       # frozen CLIP + multi-layer patch features
-    prompts.py            # compositional prompt ensemble
-    fusion.py             # pure zero-shot language fusion
-    calibration.py        # temperature calibration
-    mc_dropout.py         # uncertainty estimation
-    evaluation.py         # AUROC, ECE, validated AU-PRO
-    heatmap.py            # heatmap visualization
-  experimental/
-    README.md             # trace of excluded reference-memory experiment
-  scripts/
-    create_mvtec_manifests.py
-    fit_temperature.py
-    evaluate_mvtec.py
-data/
-  manifests/
-  mvtec_ad/               # local MVTec dataset
-artifacts/
-```
-
-## Phase 1 scope
-
-The following files are deliberately unchanged by the Phase 1 detector redesign:
-
-- `backend/app/core/clip_encoder.py`
-- `backend/app/core/prompts.py`
-- `backend/app/core/heatmap.py`
-
-The objective is to finish a clean zero-shot CLIP baseline before adding any later architecture.
+This script runs all unit tests, quarantines the invalidated round-1 CLIP artifact, verifies the round-2 CLIP and MVTec gates, runs full GPU score dumps (`{24}` and `{20, 24}`, MVTec dev, and rotation checks), regenerates `v3/docs/results/RESULTS_FINAL.md` via `python -m v3.eval.final_report`, and executes the `visa_pcb1` station `--once` demo.
