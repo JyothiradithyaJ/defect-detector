@@ -1,0 +1,11 @@
+VisA Dataset Attribution
+========================
+
+The demo and simulator image assets under `web/public/traces/` and `web/public/sim/`
+are derived from the Visual Anomaly (VisA) dataset (pcb1, pcb4), licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Source: https://github.com/amazon-science/spot-diff
+License: https://creativecommons.org/licenses/by/4.0/
+
+MVTec LOCO and AutoVI images (CC BY-NC-SA) are excluded from git redistribution.

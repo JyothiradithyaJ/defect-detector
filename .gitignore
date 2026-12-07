@@ -19,3 +19,13 @@ v3/docs/results/*_logs/
 *.pth
 *.pt
 data/cache/
+
+# Web app build & NC-SA trace guard (keep only VisA CC-BY-4.0 traces and index.json)
+web/node_modules/
+web/dist/
+web/shots/
+web/public/traces/*
+!web/public/traces/index.json
+!web/public/traces/pcb*/
+!web/public/traces/visa_*/
+server/cache/
