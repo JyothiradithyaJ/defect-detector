@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 try:
@@ -27,7 +28,7 @@ CHECKLIST_PATH = Path(__file__).resolve().parent / "checklist.yaml"
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 TRACES_DIR = PROJECT_ROOT / "web" / "public" / "traces"
 SIM_DIR = PROJECT_ROOT / "web" / "public" / "sim"
-MAX_BODY_BYTES = 10_485_760  # 10 MB limit for image upload / JSON
+MAX_BODY_BYTES = 25_000_000  # 25 MB limit for multi-image uploads
 TRACE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 
 FIXED_DISCLAIMER = "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline."
@@ -54,8 +55,9 @@ class RecommendRequest(BaseModel):
 class InferRequest(BaseModel):
     filename: str = Field(min_length=1, max_length=160)
     image_base64: str = Field(min_length=16)
-    board: str = Field(default="visa_pcb4", pattern="^visa_pcb(1|4)$")
+    board: str = Field(default="visa_pcb4", pattern="^(visa_pcb(1|4)|custom)$")
     alpha: str = Field(default="0.05", pattern="^(0\\.02|0\\.05|0\\.10)$")
+    refs_base64: list[str] = Field(default_factory=list, max_length=4)
 
 
 def validate_recommendation(raw: dict[str, Any], allowed_candidates: list[str]) -> dict[str, Any]:
@@ -68,36 +70,47 @@ def validate_recommendation(raw: dict[str, Any], allowed_candidates: list[str]) 
     return parsed.model_dump()
 
 
+def _patch_zone(row: int, col: int, grid: int = 40) -> str:
+    v = "upper" if row < grid / 3 else ("lower" if row >= (2 * grid) / 3 else "middle")
+    h = "left" if col < grid / 3 else ("right" if col >= (2 * grid) / 3 else "center")
+    return "center" if (v == "middle" and h == "center") else f"{v}-{h}"
+
+
 def rules_fallback_recommendation(meta: dict[str, Any]) -> dict[str, Any]:
-    """Deterministic rules-based fallback when Gemini key/model is unset or quota is exhausted."""
+    """Deterministic operator-friendly fallback when Gemini is unset, private, or rate-limited."""
     verdict = str(meta.get("verdict", "REVIEW"))
-    dataset = str(meta.get("dataset", "visa_pcb"))
+    dataset = str(meta.get("dataset", "board"))
+    board_lbl = "Custom board" if dataset == "custom" else dataset
     scores = meta.get("scores", {})
     fused = float(scores.get("fused", 0.0))
     tau = float(meta.get("tau", 0.0))
     topk = meta.get("topk_cells", [])
-    loc = f"patch ({topk[0]['row']}, {topk[0]['col']})" if topk else "highest-scoring region"
+    if topk:
+        r, c = int(topk[0]["row"]), int(topk[0]["col"])
+        zone = f"the {_patch_zone(r, c)} area (patch {r}, {c})"
+    else:
+        zone = "the highlighted area"
 
     if verdict == "PASS":
         urgency = "low"
-        summary = f"{dataset} scored {fused:.3f} (below tau={tau:.3f}); no immediate rework indicated."
+        summary = f"{board_lbl} looks normal (score {fused:.2f}, below threshold {tau:.2f}); no rework needed."
         candidates = ["other/unclear"]
-        steps = [f"Confirm board orientation and lighting match references; spot-check {loc} only if audited."]
+        steps = [f"No action required; spot-check {zone} only if performing a routine audit."]
     elif verdict == "REVIEW":
         urgency = "medium"
-        summary = f"{dataset} scored {fused:.3f} near tau={tau:.3f} (REVIEW margin); human visual check requested."
+        summary = f"Borderline difference found in {zone} (score {fused:.2f} near threshold {tau:.2f}). Please inspect visually."
         candidates = ["missing/shifted component", "damage/scratch", "other/unclear"]
         steps = [
-            f"Inspect {loc} and top-3 suspect crops for subtle placement shift or surface mark.",
-            "Compare directly against the 4 golden reference thumbnails before releasing.",
+            f"Look closely at {zone} and compare it side-by-side with a normal reference board.",
+            "Check for slight part misalignment, surface marks, or lighting glare before deciding.",
         ]
     else:
         urgency = "high"
-        summary = f"{dataset} scored {fused:.3f} (above tau={tau:.3f}); routed for rework verification."
+        summary = f"Clear defect signal in {zone} (score {fused:.2f} vs threshold {tau:.2f})."
         candidates = ["missing/shifted component", "lifted/bent lead", "foreign object"]
         steps = [
-            f"Inspect {loc} under magnification for missing/shifted parts, debris, or physical damage.",
-            "Verify connector/component seating and log physical disposition.",
+            f"Inspect {zone} under magnification for missing/shifted parts, bent leads, debris, or scratches.",
+            "Confirm whether the issue is a real defect or a lighting/alignment difference, then route to rework if confirmed.",
         ]
     return {
         "summary": summary,
@@ -160,8 +173,8 @@ def call_gemini_structured(
 
     client = genai.Client(api_key=api_key)
     prompt = (
-        "You are an electronics assembly inspection assistant. "
-        "Explain the anomaly triage result and suggest concise visual check steps. "
+        "You are an electronics assembly inspection assistant helping a line operator. "
+        "Write clear, plain-English guidance that stays user-friendly while keeping essential technical facts (board zone and score vs threshold). "
         "NEVER override the pipeline verdict. "
         f"Allowed issue_candidates ONLY: {allowed_candidates}. "
         f"Trace summary: dataset={meta['dataset']}, verdict={meta['verdict']}, "
@@ -246,7 +259,7 @@ app.add_middleware(
 async def limit_request_size(request: Request, call_next: Any) -> Any:
     cl = request.headers.get("content-length")
     if cl is not None and int(cl) > MAX_BODY_BYTES:
-        raise HTTPException(status_code=413, detail="Request body too large.")
+        return JSONResponse(status_code=413, content={"detail": "Request body too large."})
     return await call_next(request)
 
 
@@ -330,21 +343,63 @@ def recommend(req: RecommendRequest) -> dict[str, Any]:
 
 @app.post("/infer")
 def infer_uploaded(req: InferRequest) -> dict[str, Any]:
-    """Score a user-uploaded PCB image against frozen {20,24} DINO+CLIP references."""
+    """Score a user-uploaded PCB image against frozen {20,24} VisA or custom 1-4 golden references."""
     import tempfile
     import numpy as np
     from PIL import Image
     from v3.core.decide_review import decide_with_review
+    from v3.core.defect.knn import GlobalKNNScorer
+    from v3.core.dino_multilayer import MultiLayerDINOExtractor
+    from v3.core.features import CLIPFeatureExtractor
+    from v3.core.fusion import BranchFuser
+    from v3.eval.phase2_engine import Phase2Scorer
     from v3.eval.splits import DatasetSample
 
-    b64 = req.image_base64.split(",", 1)[-1]
-    raw_bytes = base64.b64decode(b64)
-    with Image.open(io.BytesIO(raw_bytes)) as im:
-        rgb = im.convert("RGB")
+    def _decode_b64(b64_str: str) -> Image.Image:
+        raw_bytes = base64.b64decode(b64_str.split(",", 1)[-1])
+        with Image.open(io.BytesIO(raw_bytes)) as im:
+            return im.convert("RGB")
 
-    pipe = _get_infer_pipeline(req.board)
-    dino_ext, clip_sc = pipe["dino_ext"], pipe["clip_sc"]
-    scorers, med_mad, fuser, taus = pipe["scorers"], pipe["med_mad"], pipe["fuser"], pipe["taus"]
+    rgb = _decode_b64(req.image_base64)
+    calibrated = req.board != "custom"
+
+    if req.board == "custom":
+        if not (1 <= len(req.refs_base64) <= 4):
+            raise HTTPException(status_code=400, detail="Custom board mode requires 1 to 4 normal reference images.")
+        import torch
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        if "_shared_models" not in _INFER_STATE:
+            d_ext = MultiLayerDINOExtractor(layers=(20, 24), device=device)
+            c_ext = CLIPFeatureExtractor(backbone_id="clip_l14_336", device=device, precision="fp16", lazy_load=True)
+            c_sc = Phase2Scorer(extractor=c_ext, vocabulary_mode="domain_generic", polarity_mode="intermediate_inverted")
+            _INFER_STATE["_shared_models"] = (d_ext, c_sc)
+        dino_ext, clip_sc = _INFER_STATE["_shared_models"]
+        ref_imgs = [_decode_b64(r) for r in req.refs_base64]
+        ref_feats = [dino_ext.extract_pil(im) for im in ref_imgs]
+        scorers: dict[int, GlobalKNNScorer] = {}
+        med_mad: dict[int, tuple[float, float]] = {}
+        for layer in (20, 24):
+            sc = GlobalKNNScorer(agg_radius=1, topk_frac=0.003)
+            sc.fit_features([rf[layer] for rf in ref_feats])
+            scorers[layer] = sc
+            if len(ref_feats) >= 2:
+                loo = []
+                for ri in range(len(ref_feats)):
+                    lsc = GlobalKNNScorer(agg_radius=1, topk_frac=0.003)
+                    lsc.fit_features([rf[layer] for j, rf in enumerate(ref_feats) if j != ri])
+                    loo.append(lsc.score_patch_grid(ref_feats[ri][layer].patch_tokens)[0])
+                med = float(np.median(loo))
+                mad = max(float(np.median(np.abs(np.array(loo) - med))), 1e-3)
+            else:
+                med, mad = 0.0, 0.05
+            med_mad[layer] = (med, mad)
+        fuser = BranchFuser(w_d=1.0, w_c=0.0, min_mad=1e-3)
+        tau_v = 2.0  # Uncalibrated reference threshold
+    else:
+        pipe = _get_infer_pipeline(req.board)
+        dino_ext, clip_sc = pipe["dino_ext"], pipe["clip_sc"]
+        scorers, med_mad, fuser, taus = pipe["scorers"], pipe["med_mad"], pipe["fuser"], pipe["taus"]
+        tau_v = float(taus[req.alpha])
 
     t0 = time.perf_counter()
     feats = dino_ext.extract_pil(rgb)
@@ -360,20 +415,21 @@ def infer_uploaded(req: InferRequest) -> dict[str, Any]:
     t_knn = (time.perf_counter() - t1) * 1000.0
 
     t2 = time.perf_counter()
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        tmp_path = Path(tmp.name)
-        rgb.save(tmp_path)
-    try:
-        smp = DatasetSample(f"{req.board}/{req.filename}", "Images", "unknown", 0, tmp_path, None)
-        clip_raw = float(clip_sc.score_sample(smp, metric_max_side=256, need_heatmap=False)[0])
-    finally:
-        tmp_path.unlink(missing_ok=True)
+    clip_raw = 0.0
+    if calibrated:
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            rgb.save(tmp_path)
+        try:
+            smp = DatasetSample(f"{req.board}/{req.filename}", "Images", "unknown", 0, tmp_path, None)
+            clip_raw = float(clip_sc.score_sample(smp, metric_max_side=256, need_heatmap=False)[0])
+        finally:
+            tmp_path.unlink(missing_ok=True)
     t_clip = (time.perf_counter() - t2) * 1000.0
 
-    fused_val = float(fuser.fuse_score(dino_20_24, clip_raw))
-    dino_z = fuser.dino_img_norm.transform_scalar(dino_20_24)
-    clip_z = fuser.clip_img_norm.transform_scalar(clip_raw)
-    tau_v = float(taus[req.alpha])
+    fused_val = float(fuser.fuse_score(dino_20_24, clip_raw)) if calibrated else float(dino_20_24)
+    dino_z = fuser.dino_img_norm.transform_scalar(dino_20_24) if calibrated else float(dino_20_24)
+    clip_z = fuser.clip_img_norm.transform_scalar(clip_raw) if calibrated else 0.0
     rb = max(abs(tau_v) * 0.10, 0.10)
     margin = fused_val - tau_v
     verdict = decide_with_review(True, [], fused_val, tau_v, 1.0 / (1.0 + abs(margin)), 1.0 / (1.0 + rb), True).verdict
@@ -383,10 +439,27 @@ def infer_uploaded(req: InferRequest) -> dict[str, Any]:
     top_idx = np.argsort(flat)[-k_top:][::-1]
     gw = map_fused.shape[1]
     topk_cells = [{"cell": int(ci), "row": int(ci // gw), "col": int(ci % gw), "score": round(float(flat[ci]), 3)} for ci in top_idx]
-    rec = rules_fallback_recommendation({"dataset": req.board, "verdict": verdict, "tau": tau_v, "scores": {"fused": fused_val}, "topk_cells": topk_cells})
+    rec_meta = {"dataset": req.board, "verdict": verdict, "tau": tau_v, "scores": {"fused": fused_val}, "topk_cells": topk_cells}
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    model_name = os.environ.get("GEMINI_MODEL", "").strip()
+    allow_priv = os.environ.get("GEMINI_ALLOW_PRIVATE", "0") == "1"
+    if api_key and model_name and (calibrated or allow_priv):
+        try:
+            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as rtmp:
+                rtmp_path = Path(rtmp.name)
+                rgb.resize((560, 560)).save(rtmp_path, format="JPEG", quality=85)
+            try:
+                rec = call_gemini_structured(rec_meta, rtmp_path, load_checklist(), api_key=api_key, model_name=model_name)
+            finally:
+                rtmp_path.unlink(missing_ok=True)
+        except Exception:  # noqa: BLE001
+            rec = rules_fallback_recommendation(rec_meta)
+    else:
+        rec = rules_fallback_recommendation(rec_meta)
     return {
         "id": req.filename,
         "verdict": verdict,
+        "calibrated": calibrated,
         "tau": round(tau_v, 4),
         "margin": round(margin, 4),
         "scores": {"dino_z": round(dino_z, 4), "clip_z": round(clip_z, 4), "fused": round(fused_val, 4)},

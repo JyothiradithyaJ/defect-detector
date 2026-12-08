@@ -31,25 +31,32 @@ interface CompletedResult {
   verdict: string;
   fused: number;
   tau: number;
+  calibrated: boolean;
   label: number | null;
   defectType: string;
   mapData: SimMapData | null;
   timingsMs: { preprocess: number; dino: number; knn: number; clip: number; decision: number };
   recommendation: Recommendation | null;
-  errorMsg?: string;
 }
 
 type BeltStage = "idle" | "entering" | "scanning" | "analyzing" | "routing";
+type BoardChoice = "visa_pcb4" | "visa_pcb1" | "custom";
+
+function friendlyVerdict(v: string): string {
+  if (v === "PASS") return "OK · Looks Normal";
+  if (v === "REVIEW") return "Needs Review";
+  if (v === "REWORK" || v === "REJECT") return "Defect Found";
+  return v;
+}
 
 export class LineSimulatorController {
   private boards: Partial<Record<"visa_pcb1" | "visa_pcb4", SimBoardIndex>> = {};
   private precomputedRecs: Record<string, Recommendation> = {};
-  private activeBoard: "visa_pcb4" | "visa_pcb1" = "visa_pcb4";
+  private activeBoard: BoardChoice = "visa_pcb4";
+  private customRefs: string[] = [];
   private alpha: AlphaKey = "0.05";
   private seed = 42;
-  private fovMm = 120;
-  private auditMode = false;
-  private speedMs = 650;
+  private speedMs = 600;
 
   private engine: DeterministicLineEngine | null = null;
   private queue: QueuedJob[] = [];
@@ -85,7 +92,8 @@ export class LineSimulatorController {
   }
 
   private resetEngine(): void {
-    const idx = this.boards[this.activeBoard];
+    const key = this.activeBoard === "custom" ? "visa_pcb4" : this.activeBoard;
+    const idx = this.boards[key];
     this.engine = idx ? new DeterministicLineEngine(idx, this.alpha, 0.25, this.seed, 24) : null;
   }
 
@@ -100,7 +108,7 @@ export class LineSimulatorController {
   }
 
   private queueVisaBoards(count: number): void {
-    if (!this.engine) return;
+    if (!this.engine || this.activeBoard === "custom") return;
     for (let i = 0; i < count; i++) {
       const draw = this.engine.next();
       this.queue.push({
@@ -112,24 +120,53 @@ export class LineSimulatorController {
       });
     }
     this.render();
-    if (count === 1 && !this.running) void this.runQueue();
+    if (!this.running) void this.runQueue();
   }
 
-  private async handleFilesUpload(files: FileList | null): Promise<void> {
-    if (!files || files.length === 0) return;
-    const list = Array.from(files);
+  private async readFilesAsBase64(files: FileList | null, maxFiles?: number): Promise<Array<{ name: string; b64: string }>> {
+    if (!files || files.length === 0) return [];
+    const list = maxFiles ? Array.from(files).slice(0, maxFiles) : Array.from(files);
+    const out: Array<{ name: string; b64: string }> = [];
     for (const file of list) {
       const b64 = await new Promise<string>((resolve) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = 560;
+            c.height = 560;
+            c.getContext("2d")?.drawImage(im, 0, 0, 560, 560);
+            resolve(c.toDataURL("image/jpeg", 0.85));
+          };
+          im.onerror = () => resolve(String(reader.result || ""));
+          im.src = String(reader.result || "");
+        };
         reader.readAsDataURL(file);
       });
+      out.push({ name: file.name, b64 });
+    }
+    return out;
+  }
+
+  private async handleRefsUpload(files: FileList | null): Promise<void> {
+    const loaded = await this.readFilesAsBase64(files, 4);
+    if (loaded.length > 0) {
+      this.customRefs = loaded.map((x) => x.b64);
+      this.render();
+    }
+  }
+
+  private async handleTestUpload(files: FileList | null): Promise<void> {
+    const loaded = await this.readFilesAsBase64(files);
+    if (loaded.length === 0) return;
+    for (const f of loaded) {
       this.queue.push({
-        jobId: `up_${file.name}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        jobId: `up_${f.name}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         kind: "upload",
-        name: file.name,
-        imgSrc: b64,
-        base64: b64,
+        name: f.name,
+        imgSrc: f.b64,
+        base64: f.b64,
       });
     }
     this.render();
@@ -168,7 +205,7 @@ export class LineSimulatorController {
 
       this.stage = "routing";
       this.render();
-      await this.sleep(Math.round(this.speedMs * 0.85));
+      await this.sleep(Math.round(this.speedMs * 0.8));
 
       this.results.unshift(this.activeResult);
       this.selectedResult = this.activeResult;
@@ -183,14 +220,14 @@ export class LineSimulatorController {
   }
 
   private async processJob(job: QueuedJob): Promise<CompletedResult> {
-    const idx = this.boards[this.activeBoard]!;
+    const refKey = this.activeBoard === "custom" ? "visa_pcb4" : this.activeBoard;
+    const idx = this.boards[refKey]!;
     const tau = idx.taus[this.alpha];
 
     if (job.kind === "sim" && job.simItem) {
       const item = job.simItem;
       const verdict = item.verdicts[this.alpha];
-      const mapData = await this.fetchJson<SimMapData>(`./sim/${this.activeBoard}/${item.map_json}`);
-      const rec = this.getRecForSim(item, verdict, tau, mapData);
+      const mapData = await this.fetchJson<SimMapData>(`./sim/${refKey}/${item.map_json}`);
       return {
         jobId: job.jobId,
         name: job.name,
@@ -198,15 +235,38 @@ export class LineSimulatorController {
         verdict,
         fused: item.scores.fused,
         tau,
+        calibrated: true,
         label: item.label,
         defectType: item.defect_type,
         mapData,
         timingsMs: item.timings_ms,
-        recommendation: rec,
+        recommendation: this.getRecForSim(item, verdict, tau, mapData),
       };
     }
 
-    // Uploaded custom image -> call local FastAPI /infer
+    if (this.activeBoard === "custom" && this.customRefs.length === 0) {
+      return {
+        jobId: job.jobId,
+        name: job.name,
+        imgSrc: job.imgSrc,
+        verdict: "REVIEW",
+        fused: 0,
+        tau: 2.0,
+        calibrated: false,
+        label: null,
+        defectType: "uploaded",
+        mapData: null,
+        timingsMs: { preprocess: 0, dino: 0, knn: 0, clip: 0, decision: 0 },
+        recommendation: {
+          summary: "Please upload 1 to 4 normal reference photos of your board first.",
+          issue_candidates: ["other/unclear"],
+          check_steps: ["Click 'Upload 1–4 Normal Photos' above, then re-upload your test image."],
+          urgency: "medium",
+          disclaimer: "AI suggestion, verify visually.",
+        },
+      };
+    }
+
     try {
       const res = await fetch("http://127.0.0.1:8000/infer", {
         method: "POST",
@@ -216,6 +276,7 @@ export class LineSimulatorController {
           image_base64: job.base64,
           board: this.activeBoard,
           alpha: this.alpha,
+          refs_base64: this.activeBoard === "custom" ? this.customRefs : [],
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -227,6 +288,7 @@ export class LineSimulatorController {
         verdict: data.verdict,
         fused: data.scores.fused,
         tau: data.tau,
+        calibrated: Boolean(data.calibrated),
         label: null,
         defectType: "uploaded",
         mapData: { map_fused: data.map_fused, topk_cells: data.topk_cells },
@@ -241,19 +303,18 @@ export class LineSimulatorController {
         verdict: "REVIEW",
         fused: tau,
         tau,
+        calibrated: false,
         label: null,
         defectType: "uploaded",
         mapData: null,
         timingsMs: { preprocess: 0, dino: 0, knn: 0, clip: 0, decision: 0 },
         recommendation: {
-          summary: "Local inference server (127.0.0.1:8000) is offline; start server/app.py to score custom uploads.",
+          summary: "Local inspection server (127.0.0.1:8000) is offline; start server/app.py to inspect uploaded images.",
           issue_candidates: ["other/unclear"],
-          check_steps: ["Run: uvicorn server.app:app --host 127.0.0.1 --port 8000, then re-upload."],
+          check_steps: ["Start server: python -m uvicorn server.app:app --host 127.0.0.1 --port 8000"],
           urgency: "medium",
           disclaimer: "AI suggestion, verify visually.",
-          source: "offline_notice",
         },
-        errorMsg: "Inference server offline",
       };
     }
   }
@@ -263,32 +324,28 @@ export class LineSimulatorController {
     const cached = this.precomputedRecs[item.id];
     if (cached) return cached;
     const top = mapData?.topk_cells?.[0];
-    const loc = top ? `patch (${top.row}, ${top.col})` : "highest-scoring patch";
+    const loc = top ? `patch (${top.row}, ${top.col})` : "highlighted region";
     return {
-      summary: `${this.activeBoard} scored ${item.scores.fused.toFixed(3)} vs tau=${tau.toFixed(3)} (${verdict}).`,
+      summary: `Board flagged as ${friendlyVerdict(verdict)} near ${loc}.`,
       issue_candidates: verdict === "REVIEW" ? ["missing/shifted component", "other/unclear"] : ["missing/shifted component", "damage/scratch"],
-      check_steps: [`Inspect ${loc} visually against the 4 golden references.`],
+      check_steps: [`Visually inspect the highlighted ${loc} against a normal board.`],
       urgency: verdict === "REVIEW" ? "medium" : "high",
-      disclaimer: "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
-      source: "rules_fallback",
+      disclaimer: "AI suggestion, verify visually.",
     };
   }
 
   private render(): void {
     if (!this.root) return;
-    const idx = this.boards[this.activeBoard];
+    const refKey = this.activeBoard === "custom" ? "visa_pcb4" : this.activeBoard;
+    const idx = this.boards[refKey];
     if (!idx) {
       this.root.innerHTML = `<div class="card"><h3>Line Simulator</h3><p>Run <code>python -m v3.export.trace --sim</code> first.</p></div>`;
       return;
     }
 
-    const tau = idx.taus[this.alpha];
     const passCount = this.results.filter((r) => r.verdict === "PASS").length;
     const reviewCount = this.results.filter((r) => r.verdict === "REVIEW").length;
     const reworkCount = this.results.filter((r) => r.verdict === "REWORK" || r.verdict === "REJECT").length;
-    const missed = this.results.filter((r) => r.label === 1 && r.verdict === "PASS").length;
-    const falseAlarms = this.results.filter((r) => r.label === 0 && r.verdict !== "PASS").length;
-    const boardLabel = this.activeBoard === "visa_pcb4" ? "PCB4" : "PCB1";
 
     const beltActive = this.stage === "entering" || this.stage === "routing";
     const boardLeftPct =
@@ -298,63 +355,64 @@ export class LineSimulatorController {
       this.stage === "routing" ? 86 : 6;
     const routeClass =
       this.stage === "routing" && this.activeResult
-        ? this.activeResult.verdict === "PASS"
-          ? "route-pass"
-          : this.activeResult.verdict === "REVIEW"
-          ? "route-review"
-          : "route-rework"
+        ? this.activeResult.verdict === "PASS" ? "route-pass" : this.activeResult.verdict === "REVIEW" ? "route-review" : "route-rework"
         : "";
     const curVerdict = this.activeResult?.verdict ?? "IDLE";
-    const mmPerPx = this.fovMm / 560;
-    const patchMm = this.fovMm / 40;
     const detail = this.selectedResult;
 
     this.root.innerHTML = `
       <section class="card sim-controls">
         <div class="controls-row">
-          <label class="slider-group">Reference Model
+          <label class="slider-group">Board Type
             <select id="sim-board">
-              ${this.boards.visa_pcb4 ? `<option value="visa_pcb4" ${this.activeBoard === "visa_pcb4" ? "selected" : ""}>PCB4 (AUROC ${this.boards.visa_pcb4.auroc_fused.toFixed(4)})</option>` : ""}
-              ${this.boards.visa_pcb1 ? `<option value="visa_pcb1" ${this.activeBoard === "visa_pcb1" ? "selected" : ""}>PCB1 (AUROC ${this.boards.visa_pcb1.auroc_fused.toFixed(4)})</option>` : ""}
+              ${this.boards.visa_pcb4 ? `<option value="visa_pcb4" ${this.activeBoard === "visa_pcb4" ? "selected" : ""}>Sample PCB-A (PCB4)</option>` : ""}
+              ${this.boards.visa_pcb1 ? `<option value="visa_pcb1" ${this.activeBoard === "visa_pcb1" ? "selected" : ""}>Sample PCB-B (PCB1)</option>` : ""}
+              <option value="custom" ${this.activeBoard === "custom" ? "selected" : ""}>My Own Board (1–4 Normals)</option>
             </select>
           </label>
-          <label class="slider-group">&alpha;
-            <select id="sim-alpha">
-              <option value="0.02" ${this.alpha === "0.02" ? "selected" : ""}>0.02 (&tau;=${idx.taus["0.02"].toFixed(2)})</option>
-              <option value="0.05" ${this.alpha === "0.05" ? "selected" : ""}>0.05 (&tau;=${idx.taus["0.05"].toFixed(2)})</option>
-              <option value="0.10" ${this.alpha === "0.10" ? "selected" : ""}>0.10 (&tau;=${idx.taus["0.10"].toFixed(2)})</option>
-            </select>
-          </label>
+          ${this.activeBoard === "custom" ? `
+            <label class="upload-btn btn">
+              1. Upload 1–4 Normal Photos (${this.customRefs.length}/4)
+              <input id="sim-refs" type="file" accept="image/*" multiple style="display:none">
+            </label>
+          ` : `
+            <button id="q-one">+1 Sample Board</button>
+            <button id="q-batch">Run 6-Board Demo</button>
+          `}
           <label class="upload-btn btn">
-            Upload 1 or Batch Images
+            ${this.activeBoard === "custom" ? "2. Upload Test Image(s)" : "Upload 1 or Batch Images"}
             <input id="sim-upload" type="file" accept="image/*" multiple style="display:none">
           </label>
-          <button id="q-one">+1 VisA Board</button>
-          <button id="q-batch">+6 VisA Batch</button>
-          <button id="q-start" class="active">${this.running ? "Pause Line" : `Start Line (${this.queue.length})`}</button>
+          <button id="q-start" class="active">${this.running ? "Pause" : `Start (${this.queue.length})`}</button>
           <button id="q-clear">Clear</button>
-          <button id="sim-audit" class="${this.auditMode ? "active" : ""}">Audit Mode</button>
         </div>
+
+        ${this.activeBoard === "custom" && this.customRefs.length > 0 ? `
+          <div class="queue-strip">
+            <span class="gallery-meta">Your Normal References:</span>
+            ${this.customRefs.map((r) => `<img class="q-thumb" src="${r}" />`).join("")}
+          </div>
+        ` : ""}
       </section>
 
       <section class="cake-machine card">
         <div class="machine-header">
-          <span><strong>Automated Inspection Line</strong> · Queue: ${this.queue.length} waiting</span>
+          <span><strong>Inspection Conveyor</strong> · ${this.queue.length} in queue</span>
           <div class="tower-light">
             <span class="tl tl-pass ${curVerdict === "PASS" ? "lit" : ""}">OK</span>
             <span class="tl tl-review ${curVerdict === "REVIEW" ? "lit" : ""}">REVIEW</span>
-            <span class="tl tl-rework ${curVerdict === "REWORK" || curVerdict === "REJECT" ? "lit" : ""}">REWORK</span>
+            <span class="tl tl-rework ${curVerdict === "REWORK" || curVerdict === "REJECT" ? "lit" : ""}">DEFECT</span>
           </div>
         </div>
 
         <div class="belt-stage">
           <div class="station-hood hood-cam ${this.stage === "scanning" ? "active" : ""}">
-            <div class="hood-label">1. Camera &amp; Laser Gate</div>
+            <div class="hood-label">1. Camera Scan</div>
             <div class="hood-led ${this.stage === "scanning" ? "on" : ""}"></div>
           </div>
           <div class="station-hood hood-ai ${this.stage === "analyzing" ? "active" : ""}">
-            <div class="hood-label">2. DINOv2 + CLIP Scan</div>
-            <div class="hood-score">${this.activeResult ? `${this.activeResult.fused.toFixed(2)} / &tau;=${tau.toFixed(2)}` : "Ready"}</div>
+            <div class="hood-label">2. AI Check</div>
+            <div class="hood-score">${this.activeResult ? friendlyVerdict(this.activeResult.verdict) : "Ready"}</div>
           </div>
 
           <div class="conveyor-belt ${beltActive ? "rolling" : ""}">
@@ -366,51 +424,39 @@ export class LineSimulatorController {
               <img src="${this.activeJob.imgSrc}" alt="${this.activeJob.name}" />
               ${this.stage === "scanning" ? `<div class="laser-beam"></div>` : ""}
               ${(this.stage === "analyzing" || this.stage === "routing") && this.activeResult?.mapData ? `<canvas id="belt-heat" width="112" height="112"></canvas>` : ""}
-              <span class="pcb-tag">${this.activeResult ? this.activeResult.verdict : this.stage.toUpperCase()}</span>
+              <span class="pcb-tag">${this.activeResult ? friendlyVerdict(this.activeResult.verdict) : this.stage.toUpperCase()}</span>
             </div>
           ` : ""}
 
           <div class="output-bins">
             <div class="bin bin-pass ${routeClass === "route-pass" ? "glow" : ""}"><strong>OK</strong><span>${passCount}</span></div>
-            <div class="bin bin-review ${routeClass === "route-review" ? "glow" : ""}"><strong>REVIEW</strong><span>${reviewCount}</span></div>
-            <div class="bin bin-rework ${routeClass === "route-rework" ? "glow" : ""}"><strong>REWORK</strong><span>${reworkCount}</span></div>
+            <div class="bin bin-review ${routeClass === "route-review" ? "glow" : ""}"><strong>Review</strong><span>${reviewCount}</span></div>
+            <div class="bin bin-rework ${routeClass === "route-rework" ? "glow" : ""}"><strong>Defect</strong><span>${reworkCount}</span></div>
           </div>
         </div>
 
         ${this.queue.length > 0 ? `
           <div class="queue-strip">
-            <span class="gallery-meta">In Queue:</span>
+            <span class="gallery-meta">Waiting in Queue:</span>
             ${this.queue.slice(0, 10).map((q) => `<img class="q-thumb" src="${q.imgSrc}" title="${q.name}" />`).join("")}
             ${this.queue.length > 10 ? `<span class="gallery-meta">+${this.queue.length - 10} more</span>` : ""}
           </div>
         ` : ""}
       </section>
 
-      <section class="sim-kpi-strip card">
-        <div class="kpi-caption">Batch Summary — <strong>this simulated run on ${boardLabel}</strong> (scanned=${this.results.length}, &alpha;=${this.alpha}):</div>
-        <div class="kpi-cells">
-          <div><span>Scanned</span><strong>${this.results.length}</strong></div>
-          <div><span>PASS</span><strong>${passCount}</strong></div>
-          <div><span>REVIEW</span><strong>${reviewCount}</strong></div>
-          <div><span>REWORK</span><strong>${reworkCount}</strong></div>
-          <div><span>FOV / Patch</span><strong>${patchMm.toFixed(2)} mm</strong></div>
-          ${this.auditMode ? `<div><span>Missed Defects</span><strong>${missed}</strong></div><div><span>False Alarms</span><strong>${falseAlarms}</strong></div>` : ""}
-        </div>
-      </section>
-
       <section class="inspector-grid">
         <div class="card">
-          <h3>Batch Results (${this.results.length})</h3>
-          ${this.results.length === 0 ? `<p class="gallery-meta">Upload 1 or more images, or queue VisA boards above to start the line.</p>` : `
+          <h3>Scanned Batch (${this.results.length}) · OK ${passCount} · Review ${reviewCount} · Defect ${reworkCount}</h3>
+          ${this.results.length === 0 ? `<p class="gallery-meta">Upload 1 or more images, or click <strong>Run 6-Board Demo</strong> above.</p>` : `
             <div class="batch-list">
               ${this.results.map((r) => `
                 <button class="batch-row ${detail?.jobId === r.jobId ? "active" : ""}" data-rid="${r.jobId}">
                   <img src="${r.imgSrc}" alt="${r.name}" />
                   <div class="batch-row-info">
                     <strong>${r.name}</strong>
-                    <span class="gallery-meta">fused=${r.fused.toFixed(3)} (&tau;=${r.tau.toFixed(3)})${this.auditMode && r.label !== null ? ` · true=${r.label === 1 ? "DEFECT" : "NORMAL"}` : ""}</span>
+                    <span class="gallery-meta">${friendlyVerdict(r.verdict)}${!r.calibrated ? " · Custom reference" : ""}</span>
                   </div>
-                  <span class="pill pill-${r.verdict}">${r.verdict}</span>
+                  <span class="pill pill-${r.verdict}">${friendlyVerdict(r.verdict)}</span>
                 </button>
               `).join("")}
             </div>
@@ -420,29 +466,25 @@ export class LineSimulatorController {
         <div class="detail-panel">
           ${detail ? `
             <div class="card">
-              <h3>Selected Board: ${detail.name}</h3>
+              <h3>Result: ${detail.name}</h3>
               <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
                 <canvas id="detail-heat" width="224" height="224" style="border-radius:8px;border:1px solid var(--border)"></canvas>
                 <div style="flex:1;min-width:190px">
-                  <div class="verdict-stamp pill-${detail.verdict}">${detail.verdict}</div>
-                  <p class="gallery-meta" style="margin-top:8px">Fused: <strong>${detail.fused.toFixed(4)}</strong> | &tau;: <strong>${detail.tau.toFixed(4)}</strong></p>
-                  <p class="gallery-meta">Timings: DINO ${detail.timingsMs.dino} ms · kNN ${detail.timingsMs.knn} ms · CLIP ${detail.timingsMs.clip} ms</p>
-                  <label class="slider-group">FOV ${this.fovMm}mm (${mmPerPx.toFixed(2)} mm/px)
-                    <input id="sim-fov" type="range" min="50" max="240" step="10" value="${this.fovMm}">
-                  </label>
+                  <div class="verdict-stamp pill-${detail.verdict}">${friendlyVerdict(detail.verdict)}</div>
+                  <p class="gallery-meta" style="margin-top:8px">Highlighted boxes show the top suspect regions on the board.</p>
                 </div>
               </div>
             </div>
             <div class="card">
-              <h3>Recommendation (${detail.verdict})</h3>
+              <h3>Recommendation</h3>
               ${detail.recommendation ? `
                 <p style="margin:4px 0 8px">${detail.recommendation.summary}</p>
-                <p class="gallery-meta"><strong>Candidates:</strong> ${detail.recommendation.issue_candidates.join(", ")} · <strong>Urgency:</strong> ${detail.recommendation.urgency}</p>
+                <p class="gallery-meta"><strong>Likely cause:</strong> ${detail.recommendation.issue_candidates.join(", ")}</p>
                 <ul style="margin:6px 0 8px 18px;font-size:0.84rem">${detail.recommendation.check_steps.map((s) => `<li>${s}</li>`).join("")}</ul>
                 <div class="gallery-meta"><em>${detail.recommendation.disclaimer}</em></div>
-              ` : `<p class="gallery-meta">Board passed below &tau;; no rework or operator review needed.</p>`}
+              ` : `<p class="gallery-meta">Board looks normal — no action needed.</p>`}
             </div>
-          ` : `<div class="card"><h3>Board Details &amp; Recommendations</h3><p class="gallery-meta">Click any completed board in the Batch Results list to inspect its anomaly heatmap and recommendation.</p></div>`}
+          ` : `<div class="card"><h3>Inspection Output &amp; Recommendation</h3><p class="gallery-meta">Scan a board or select one from the list to see where the model looked and what to check.</p></div>`}
         </div>
       </section>
     `;
@@ -454,27 +496,20 @@ export class LineSimulatorController {
   private bindEvents(): void {
     if (!this.root) return;
     this.root.querySelector<HTMLSelectElement>("#sim-board")?.addEventListener("change", (e) => {
-      this.activeBoard = (e.target as HTMLSelectElement).value as "visa_pcb1" | "visa_pcb4";
+      this.activeBoard = (e.target as HTMLSelectElement).value as BoardChoice;
       this.resetEngine();
       this.render();
     });
-    this.root.querySelector<HTMLSelectElement>("#sim-alpha")?.addEventListener("change", (e) => {
-      this.alpha = (e.target as HTMLSelectElement).value as AlphaKey;
-      this.resetEngine();
-      this.render();
+    this.root.querySelector<HTMLInputElement>("#sim-refs")?.addEventListener("change", (e) => {
+      void this.handleRefsUpload((e.target as HTMLInputElement).files);
     });
     this.root.querySelector<HTMLInputElement>("#sim-upload")?.addEventListener("change", (e) => {
-      void this.handleFilesUpload((e.target as HTMLInputElement).files);
+      void this.handleTestUpload((e.target as HTMLInputElement).files);
     });
     this.root.querySelector("#q-one")?.addEventListener("click", () => this.queueVisaBoards(1));
     this.root.querySelector("#q-batch")?.addEventListener("click", () => this.queueVisaBoards(6));
     this.root.querySelector("#q-start")?.addEventListener("click", () => {
-      if (this.running) {
-        this.stop();
-        this.render();
-      } else {
-        void this.runQueue();
-      }
+      if (this.running) { this.stop(); this.render(); } else { void this.runQueue(); }
     });
     this.root.querySelector("#q-clear")?.addEventListener("click", () => {
       this.stop();
@@ -484,14 +519,6 @@ export class LineSimulatorController {
       this.activeJob = null;
       this.activeResult = null;
       this.stage = "idle";
-      this.render();
-    });
-    this.root.querySelector("#sim-audit")?.addEventListener("click", () => {
-      this.auditMode = !this.auditMode;
-      this.render();
-    });
-    this.root.querySelector<HTMLInputElement>("#sim-fov")?.addEventListener("input", (e) => {
-      this.fovMm = Number((e.target as HTMLInputElement).value);
       this.render();
     });
     this.root.querySelectorAll<HTMLButtonElement>("[data-rid]").forEach((btn) => {

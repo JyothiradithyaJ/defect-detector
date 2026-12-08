@@ -36,7 +36,6 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 for (const [label, vp] of [["1440x900", { width: 1440, height: 900 }], ["390x844", { width: 390, height: 844 }]]) {
   const page = await browser.newPage({ viewport: vp });
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
-  await page.click("#tab-sim");
   await page.waitForSelector("#q-one");
   await page.screenshot({ path: path.join(SHOTS_DIR, `sim_idle_${label}.png`) });
 
@@ -46,10 +45,6 @@ for (const [label, vp] of [["1440x900", { width: 1440, height: 900 }], ["390x844
 
   await page.waitForSelector(".batch-row", { timeout: 10000 });
   await page.screenshot({ path: path.join(SHOTS_DIR, `sim_routed_${label}.png`) });
-
-  await page.click("#sim-audit");
-  await page.waitForTimeout(150);
-  await page.screenshot({ path: path.join(SHOTS_DIR, `sim_audit_${label}.png`) });
   await page.close();
 }
 await browser.close();
