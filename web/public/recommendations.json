@@ -1,0 +1,428 @@
+{
+  "pcb4_caught_defect": {
+    "summary": "visa_pcb4 scored 11.997 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 29) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "pcb4_clean_pass": {
+    "summary": "visa_pcb4 scored -1.291 (below tau=2.210); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (9, 27) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "pcb1_review_case": {
+    "summary": "visa_pcb1 scored 2.597 near tau=2.582 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (30, 20) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "pcb1_missed_defect": {
+    "summary": "visa_pcb1 scored 1.436 (below tau=2.582); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (14, 17) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "pcb1_false_alarm": {
+    "summary": "visa_pcb1 scored 5.290 (above tau=2.582); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 35) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0101": {
+    "summary": "visa_pcb4 scored 6.978 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (24, 24) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0055": {
+    "summary": "visa_pcb4 scored 2.106 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (1, 26) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0004": {
+    "summary": "visa_pcb4 scored 2.685 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (34, 33) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0106": {
+    "summary": "visa_pcb4 scored 1.334 (below tau=2.210); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (25, 20) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0102": {
+    "summary": "visa_pcb4 scored 11.997 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 29) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0088": {
+    "summary": "visa_pcb4 scored 2.255 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (19, 0) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0006": {
+    "summary": "visa_pcb4 scored 2.534 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (39, 5) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0113": {
+    "summary": "visa_pcb4 scored 0.873 (below tau=2.210); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (18, 10) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0103": {
+    "summary": "visa_pcb4 scored 6.584 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (28, 18) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0148": {
+    "summary": "visa_pcb4 scored 2.259 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (11, 20) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0024": {
+    "summary": "visa_pcb4 scored 3.242 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (2, 7) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0147": {
+    "summary": "visa_pcb4 scored 0.585 (below tau=2.210); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (10, 22) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0104": {
+    "summary": "visa_pcb4 scored 10.128 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (12, 22) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0152": {
+    "summary": "visa_pcb4 scored 2.316 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (13, 19) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0042": {
+    "summary": "visa_pcb4 scored 4.369 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (14, 17) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0173": {
+    "summary": "visa_pcb4 scored 0.909 (below tau=2.210); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (15, 22) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0105": {
+    "summary": "visa_pcb4 scored 6.226 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 20) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0167": {
+    "summary": "visa_pcb4 scored 2.101 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 26) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0072": {
+    "summary": "visa_pcb4 scored 2.858 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (1, 17) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb1_0125": {
+    "summary": "visa_pcb1 scored 2.271 (below tau=2.582); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (26, 17) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0107": {
+    "summary": "visa_pcb4 scored 7.494 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (18, 10) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0171": {
+    "summary": "visa_pcb4 scored 2.328 near tau=2.210 (REVIEW margin); human visual check requested.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "damage/scratch",
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Inspect patch (21, 28) and top-3 suspect crops for subtle placement shift or surface mark.",
+      "Compare directly against the 4 golden reference thumbnails before releasing."
+    ],
+    "urgency": "medium",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0073": {
+    "summary": "visa_pcb4 scored 2.623 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (22, 17) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb1_0127": {
+    "summary": "visa_pcb1 scored 2.270 (below tau=2.582); no immediate rework indicated.",
+    "issue_candidates": [
+      "other/unclear"
+    ],
+    "check_steps": [
+      "Confirm board orientation and lighting match references; spot-check patch (27, 17) only if audited."
+    ],
+    "urgency": "low",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  },
+  "visa_pcb4_0108": {
+    "summary": "visa_pcb4 scored 2.706 (above tau=2.210); routed for rework verification.",
+    "issue_candidates": [
+      "missing/shifted component",
+      "lifted/bent lead",
+      "foreign object"
+    ],
+    "check_steps": [
+      "Inspect patch (21, 26) under magnification for missing/shifted parts, debris, or physical damage.",
+      "Verify connector/component seating and log physical disposition."
+    ],
+    "urgency": "high",
+    "disclaimer": "AI suggestion, verify visually. Verdict is set solely by the calibrated inspection pipeline.",
+    "source": "dry_run_mock"
+  }
+}

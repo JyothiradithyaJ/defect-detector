@@ -1,0 +1,16 @@
+# Adaptive semantic prompt fusion and uncertainty calibration configuration
+# All feature flags default to false to preserve frozen baseline behaviour.
+
+# Feature flags (all default false)
+per_prompt_scoring: false
+uncertainty: false
+adaptive_fusion: false
+uncertainty_temperature: false
+conformal_threshold: false
+review_verdict: false
+
+# Numeric parameters with documented defaults
+alpha: 0.05
+weight_clamp: [0.5, 1.5]
+seed: 0
+

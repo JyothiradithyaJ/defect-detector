@@ -1,0 +1,38 @@
+# Proxy evaluation dataset configuration (Protocol: v3/docs/PROTOCOL_PROXY_V1.md)
+data_root: D:/data
+manifest_dir: D:/defect_cache/proxy
+protocol_path: v3/docs/PROTOCOL_PROXY_V1.md
+
+datasets:
+  visa_pcb1:
+    kind: visa
+    root: VisA_20220922
+    category: pcb1
+    split_csv: split_csv/1cls.csv
+  visa_pcb2:
+    kind: visa
+    root: VisA_20220922
+    category: pcb2
+    split_csv: split_csv/1cls.csv
+  visa_pcb3:
+    kind: visa
+    root: VisA_20220922
+    category: pcb3
+    split_csv: split_csv/1cls.csv
+  visa_pcb4:
+    kind: visa
+    root: VisA_20220922
+    category: pcb4
+    split_csv: split_csv/1cls.csv
+  loco_sc:
+    kind: loco
+    root: splicing_connectors/splicing_connectors
+    category: splicing_connectors
+  autovi_ew:
+    kind: autovi
+    root: engine_wiring
+    category: engine_wiring
+  pcb_type:
+    kind: pcb_type
+    root: pcb_defect_v2/reannotated
+    category: pcb_defect

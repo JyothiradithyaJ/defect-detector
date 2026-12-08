@@ -1,0 +1,70 @@
+{
+  "git_commit": "b32ba58",
+  "dump_files": [
+    "scores_loco_sc_k4_s0_layers-20_24_rot-off.npz",
+    "scores_visa_pcb1_k4_s0_layers-20_24_rot-off.npz",
+    "scores_visa_pcb4_k4_s0_layers-20_24_rot-off.npz"
+  ],
+  "traces": [
+    {
+      "id": "pcb4_caught_defect",
+      "dataset": "visa_pcb4",
+      "tag": "Caught defect",
+      "verdict": "REWORK",
+      "label": 1,
+      "fused": 11.9971,
+      "tau": 2.2097,
+      "reason": "VisA pcb4 anomaly well above alpha=0.05 conformal tau."
+    },
+    {
+      "id": "pcb4_clean_pass",
+      "dataset": "visa_pcb4",
+      "tag": "Clean PASS",
+      "verdict": "PASS",
+      "label": 0,
+      "fused": -1.2912,
+      "tau": 2.2097,
+      "reason": "VisA pcb4 normal board well below conformal tau."
+    },
+    {
+      "id": "pcb1_review_case",
+      "dataset": "visa_pcb1",
+      "tag": "REVIEW band",
+      "verdict": "REVIEW",
+      "label": 0,
+      "fused": 2.5975,
+      "tau": 2.5818,
+      "reason": "VisA pcb1 sample nearest to conformal tau (highest margin uncertainty)."
+    },
+    {
+      "id": "pcb1_missed_defect",
+      "dataset": "visa_pcb1",
+      "tag": "Missed defect",
+      "verdict": "PASS",
+      "label": 1,
+      "fused": 1.4363,
+      "tau": 2.5818,
+      "reason": "VisA pcb1 true defect scoring below alpha=0.05 tau (false negative)."
+    },
+    {
+      "id": "pcb1_false_alarm",
+      "dataset": "visa_pcb1",
+      "tag": "False alarm",
+      "verdict": "REWORK",
+      "label": 0,
+      "fused": 5.2899,
+      "tau": 2.5818,
+      "reason": "VisA pcb1 normal board exceeding conformal tau (false reject)."
+    },
+    {
+      "id": "loco_logical_weakness",
+      "dataset": "loco_sc",
+      "tag": "LOCO logical (weakness)",
+      "verdict": "PASS",
+      "label": 1,
+      "fused": -0.6044,
+      "tau": 1.3759,
+      "reason": "MVTec LOCO logical anomaly illustrating structural vs logical gap."
+    }
+  ]
+}

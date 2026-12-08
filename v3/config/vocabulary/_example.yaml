@@ -1,0 +1,13 @@
+# Example domain vocabulary definition
+normal:
+  - "a photo of a normal {object}"
+  - "a photo of a perfect {object}"
+  - "a photo of an undamaged {object}"
+
+defects:
+  surface_scratch:
+    - "a photo of a scratched {object}"
+    - "a photo of a {object} with surface scratch"
+  structural_dent:
+    - "a photo of a dented {object}"
+    - "a photo of a {object} with a dent"

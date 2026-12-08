@@ -1,0 +1,10 @@
+name: electronics_demo
+refs_dir: D:/defect_cache/station_demo/refs
+calib_dir: D:/defect_cache/station_demo/calib
+alpha: 0.05
+scorer: knn_global
+topk_frac: 0.003
+normaliser: calib
+review_band_q: 0.10
+agg_radius: 1
+dino_layers: [20, 24]
