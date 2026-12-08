@@ -43,3 +43,28 @@ Run the end-to-end gated reproduction script from the repository root in PowerSh
 ```
 
 This script runs all unit tests, quarantines the invalidated round-1 CLIP artifact, verifies the round-2 CLIP and MVTec gates, runs full GPU score dumps (`{24}` and `{20, 24}`, MVTec dev, and rotation checks), regenerates `v3/docs/results/RESULTS_FINAL.md` via `python -m v3.eval.final_report`, and executes the `visa_pcb1` station `--once` demo.
+
+## Interactive Line Simulator & Recommendations (`web/` + `server/`)
+A static Vite/TypeScript conveyor-line simulator (`web/`) paired with a localhost-only FastAPI service (`server/app.py`) for live image uploads and Gemini/rules-based operator recommendations. Architecture and stage-by-stage walkthrough notes are in [`docs/WORKFLOW_ARCHITECTURE.md`](docs/WORKFLOW_ARCHITECTURE.md).
+
+### Quick Start
+1. **Export VisA simulator boards** (`CC BY 4.0`, optional if `web/public/sim/` is already present):
+   ```text
+   python -m v3.export.trace --sim --boards visa_pcb1 visa_pcb4 --device cuda
+   ```
+2. **Precompute offline recommendations** (copy `.env.example` to `.env` with `GEMINI_API_KEY` and `GEMINI_MODEL`, or pass `--dry-run` for rules-based fallback):
+   ```text
+   python scripts/precompute_recommendations.py --limit 25 --dry-run
+   ```
+3. **Start the local inference & recommendation server** (optional, required for custom image uploads):
+   ```text
+   python -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+   ```
+4. **Build or run the frontend:**
+   ```text
+   cd web
+   npm install
+   npm run build
+   npm run dev
+   ```
+   Open `http://localhost:5173/`. You can run the built-in VisA sample queue (`Sample PCB-A` / `Sample PCB-B`) or select **`My Own Board (1–4 Normals)`** to upload 1–4 normal reference photos and inspect new boards.
