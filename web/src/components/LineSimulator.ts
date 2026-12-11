@@ -150,9 +150,11 @@ export class LineSimulatorController {
   }
 
   private async handleRefsUpload(files: FileList | null): Promise<void> {
-    const loaded = await this.readFilesAsBase64(files, 4);
+    const remaining = Math.max(0, 4 - this.customRefs.length);
+    if (remaining === 0) return;
+    const loaded = await this.readFilesAsBase64(files, remaining);
     if (loaded.length > 0) {
-      this.customRefs = loaded.map((x) => x.b64);
+      this.customRefs = [...this.customRefs, ...loaded.map((x) => x.b64)].slice(0, 4);
       this.render();
     }
   }
@@ -371,31 +373,32 @@ export class LineSimulatorController {
             </select>
           </label>
           ${this.activeBoard === "custom" ? `
-            <label class="upload-btn btn">
-              1. Upload 1–4 Normal Photos (${this.customRefs.length}/4)
+            <label id="sim-refs-drop" class="upload-btn btn" title="Click or drag & drop 1–4 normal photos (adds to list)">
+              1. + Normal Photos (${this.customRefs.length}/4)
               <input id="sim-refs" type="file" accept="image/*" multiple style="display:none">
             </label>
           ` : `
             <button id="q-one">+1 Sample Board</button>
             <button id="q-batch">Run 6-Board Demo</button>
           `}
-          <label class="upload-btn btn">
-            ${this.activeBoard === "custom" ? "2. Upload Test Image(s)" : "Upload 1 or Batch Images"}
+          <label id="sim-test-drop" class="upload-btn btn" title="Click or drag & drop test images onto the conveyor">
+            ${this.activeBoard === "custom" ? "2. + Test Image(s)" : "+ Upload / Drop Images"}
             <input id="sim-upload" type="file" accept="image/*" multiple style="display:none">
           </label>
           <button id="q-start" class="active">${this.running ? "Pause" : `Start (${this.queue.length})`}</button>
           <button id="q-clear">Clear</button>
         </div>
 
-        ${this.activeBoard === "custom" && this.customRefs.length > 0 ? `
-          <div class="queue-strip">
-            <span class="gallery-meta">Your Normal References:</span>
+        ${this.activeBoard === "custom" ? `
+          <div id="sim-refs-strip" class="queue-strip" style="border: 1px dashed rgba(100,116,139,0.5); padding: 6px 10px; border-radius: 8px;">
+            <span class="gallery-meta">Normal Refs (${this.customRefs.length}/4 — drop or click + Normal Photos):</span>
             ${this.customRefs.map((r) => `<img class="q-thumb" src="${r}" />`).join("")}
+            ${this.customRefs.length > 0 ? `<button id="q-clear-refs" style="margin-left:auto;padding:2px 8px;font-size:12px;">Clear Refs</button>` : ""}
           </div>
         ` : ""}
       </section>
 
-      <section class="cake-machine card">
+      <section id="sim-conveyor-drop" class="cake-machine card" title="Drag & drop test images anywhere here to scan">
         <div class="machine-header">
           <span><strong>Inspection Conveyor</strong> · ${this.queue.length} in queue</span>
           <div class="tower-light">
@@ -501,11 +504,37 @@ export class LineSimulatorController {
       this.render();
     });
     this.root.querySelector<HTMLInputElement>("#sim-refs")?.addEventListener("change", (e) => {
-      void this.handleRefsUpload((e.target as HTMLInputElement).files);
+      const inp = e.target as HTMLInputElement;
+      void this.handleRefsUpload(inp.files).then(() => { inp.value = ""; });
     });
     this.root.querySelector<HTMLInputElement>("#sim-upload")?.addEventListener("change", (e) => {
-      void this.handleTestUpload((e.target as HTMLInputElement).files);
+      const inp = e.target as HTMLInputElement;
+      void this.handleTestUpload(inp.files).then(() => { inp.value = ""; });
     });
+    this.root.querySelector("#q-clear-refs")?.addEventListener("click", () => {
+      this.customRefs = [];
+      this.render();
+    });
+    const wireDrop = (el: Element | null, handler: (files: FileList | null) => Promise<void>) => {
+      if (!el) return;
+      el.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        (el as HTMLElement).style.outline = "2px dashed #38bdf8";
+      });
+      el.addEventListener("dragleave", () => {
+        (el as HTMLElement).style.outline = "";
+      });
+      el.addEventListener("drop", (e) => {
+        e.preventDefault();
+        (el as HTMLElement).style.outline = "";
+        const dt = (e as DragEvent).dataTransfer;
+        if (dt?.files && dt.files.length > 0) void handler(dt.files);
+      });
+    };
+    wireDrop(this.root.querySelector("#sim-refs-drop"), (f) => this.handleRefsUpload(f));
+    wireDrop(this.root.querySelector("#sim-refs-strip"), (f) => this.handleRefsUpload(f));
+    wireDrop(this.root.querySelector("#sim-test-drop"), (f) => this.handleTestUpload(f));
+    wireDrop(this.root.querySelector("#sim-conveyor-drop"), (f) => this.handleTestUpload(f));
     this.root.querySelector("#q-one")?.addEventListener("click", () => this.queueVisaBoards(1));
     this.root.querySelector("#q-batch")?.addEventListener("click", () => this.queueVisaBoards(6));
     this.root.querySelector("#q-start")?.addEventListener("click", () => {
