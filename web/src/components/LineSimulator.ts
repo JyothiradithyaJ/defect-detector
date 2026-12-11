@@ -269,8 +269,11 @@ export class LineSimulatorController {
       };
     }
 
+    const envApi = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL;
+    const apiBase = envApi ?? ((window.location.port === "5173" || window.location.port === "4173") ? "http://127.0.0.1:8000" : "");
+
     try {
-      const res = await fetch("http://127.0.0.1:8000/infer", {
+      const res = await fetch(`${apiBase}/infer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -311,9 +314,9 @@ export class LineSimulatorController {
         mapData: null,
         timingsMs: { preprocess: 0, dino: 0, knn: 0, clip: 0, decision: 0 },
         recommendation: {
-          summary: "Local inspection server (127.0.0.1:8000) is offline; start server/app.py to inspect uploaded images.",
+          summary: "Inspection server unreachable or dataset unavailable; for cloud demos use 'My Own Board (1–4 Normals)'.",
           issue_candidates: ["other/unclear"],
-          check_steps: ["Start server: python -m uvicorn server.app:app --host 127.0.0.1 --port 8000"],
+          check_steps: ["Start local server or switch Board Type to 'My Own Board (1–4 Normals)' and upload 1–4 normal photos."],
           urgency: "medium",
           disclaimer: "AI suggestion, verify visually.",
         },

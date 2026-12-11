@@ -1,0 +1,15 @@
+.git
+.env
+*.pptx
+*.docx
+*.pdf
+*.png
+web/node_modules
+web/dist
+server/cache
+results_*.json
+RESULTS_*.md
+docs
+__pycache__
+*.pyc
+.pytest_cache

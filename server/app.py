@@ -15,6 +15,7 @@ import yaml
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:
@@ -28,6 +29,7 @@ CHECKLIST_PATH = Path(__file__).resolve().parent / "checklist.yaml"
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 TRACES_DIR = PROJECT_ROOT / "web" / "public" / "traces"
 SIM_DIR = PROJECT_ROOT / "web" / "public" / "sim"
+DIST_DIR = PROJECT_ROOT / "web" / "dist"
 MAX_BODY_BYTES = 25_000_000  # 25 MB limit for multi-image uploads
 TRACE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
 
@@ -246,10 +248,11 @@ def get_recommendation(meta: dict[str, Any], image_path: Path | None, use_cache:
     return rec
 
 
+_extra_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
 app = FastAPI(title="Defect Detector Recommendation Service")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", *_extra_origins],
     allow_methods=["POST", "GET"],
     allow_headers=["Content-Type"],
 )
@@ -300,7 +303,13 @@ def _get_infer_pipeline(board: str) -> dict[str, Any]:
         _INFER_STATE["_shared_models"] = (dino_ext, clip_sc)
     dino_ext, clip_sc = _INFER_STATE["_shared_models"]
 
-    split = load_dataset(board, data_root="D:/data", k=4, seed=0)
+    try:
+        split = load_dataset(board, data_root=os.environ.get("DATA_ROOT", "D:/data"), k=4, seed=0)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=400,
+            detail=f"{board} reference dataset unavailable on this server ({exc}); use 'custom' mode with 1-4 uploaded normal references.",
+        ) from exc
     ref_paths = [Path(p) for p in split.refs]
     cal_paths = [Path(p) for p in split.calib_normals]
     ref_feats = [dino_ext.get_features(p) for p in ref_paths]
@@ -470,6 +479,14 @@ def infer_uploaded(req: InferRequest) -> dict[str, Any]:
     }
 
 
+if DIST_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="web")
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(
+        app,
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "8000")),
+    )
